@@ -28,7 +28,7 @@ window.QUIZ = {
     { c: "E", t: "txt", e: "💚😠🎁🏔️🎄", q: "Vilken julfilm är det?" },
     { c: "H", t: "mc", q: "Vilket år fick Helsingborgs stad Sofiero?", o: ["1969", "1973", "1977"] },
     { c: "M", t: "mus", q: "Låt 6 i spellistan. Vilken låt, och vem framför den?" },
-    { c: "A", t: "mc", q: "Hur många minuter har ett dygn?", o: ["1 240", "1 440", "1 640"] },
+    { c: "A", t: "mc", q: "Hur många hjärtan har en bläckfisk?", o: ["Ett", "Tre", "Fem"] },
     { c: "H", t: "mc", q: "När började Kärnan byggas?", o: ["1100-talet", "1310-talet", "1500-talet"] },
     { c: "M", t: "mus", q: "Låt 7 i spellistan. Vilken låt, och vem framför den?" },
     { c: "A", t: "mc", q: "Från vilket land kommer traditionen med julgran?", o: ["England", "Tyskland", "Sverige"] },
