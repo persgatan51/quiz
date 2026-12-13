@@ -31,7 +31,7 @@ window.QUIZ = {
     { c: "A", t: "mc", q: "Hur många hjärtan har en bläckfisk?", o: ["Ett", "Tre", "Fem"] },
     { c: "H", t: "mc", q: "När började Kärnan byggas?", o: ["1100-talet", "1310-talet", "1500-talet"] },
     { c: "M", t: "mus", q: "Låt 7 i spellistan är en cover. Vilket år kom originalet, och vem skrev låten?", p: ["Årtal för originalet", "Vem skrev låten?"] },
-    { c: "A", t: "mc", q: "Från vilket land kommer traditionen med julgran?", o: ["England", "Tyskland", "Sverige"] },
+    { c: "A", t: "mc", q: "Den första julgranen med elektriska lampor tändes i New York, hemma hos en kollega till Thomas Edison. Vilket år?", o: ["1862", "1882", "1902"] },
   ],
   tie: { q: "Utslagsfråga: Hur många invånare hade Helsingborgs kommun vid årsskiftet 2025/2026?" },
 };
