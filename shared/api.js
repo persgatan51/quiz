@@ -15,7 +15,7 @@ window.QuizAPI = (() => {
   }
   return {
     state: (quiz) => rpc("quiz_state", { p_quiz: quiz }).then((r) => (r && r[0]) || null),
-    submit: (quiz, team, answers, tie) => rpc("quiz_submit", { p_quiz: quiz, p_team: team, p_answers: answers, p_tie: tie }),
+    submit: (quiz, team, answers, tie, round) => rpc("quiz_submit", { p_quiz: quiz, p_team: team, p_answers: answers, p_tie: tie, p_round: round ?? null }),
     teamAnswers: (quiz, team) => rpc("quiz_team_answers", { p_quiz: quiz, p_team: team }).then((r) => (r && r[0]) || null),
     hostSet: (quiz, pin, i, phase) => rpc("quiz_host_set", { p_quiz: quiz, p_pin: pin, p_index: i, p_phase: phase }),
     hostAnswers: (quiz, pin) => rpc("quiz_host_answers", { p_quiz: quiz, p_pin: pin }),

@@ -35,7 +35,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const KEY = "quiz-team-" + Z.id;
 let team = null; try { team = localStorage.getItem(KEY); } catch (e) {}
 if (team && !Z.teams.includes(team)) team = null;
-let mine = { answers: {}, tie: "" }, state = { current_index: 0, phase: "lobby" };
+let mine = { answers: {}, tie: "" }, state = { current_index: 0, phase: "lobby", round: null };
 let saveT = null, saving = false, dirty = false, rendered = false;
 
 const locked = () => ["review", "final"].includes(state.phase);
@@ -99,14 +99,19 @@ function applyState(scroll) {
   const el = id && document.getElementById(id);
   if (el) { el.classList.add("cur"); if (scroll && !el.contains(document.activeElement)) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
 }
+function wipe() {
+  clearTimeout(saveT); dirty = false; mine = { answers: {}, tie: "" };
+  if (team) { renderTeam(); status("Quizet har nollställts"); }
+}
 function queue() { dirty = true; status("Sparar…"); clearTimeout(saveT); saveT = setTimeout(save, 600); }
 async function save() {
   if (saving) { saveT = setTimeout(save, 400); return; }
   saving = true; dirty = false;
   try {
-    const r = await QuizAPI.submit(Z.id, team, mine.answers, String(mine.tie || ""));
+    const r = await QuizAPI.submit(Z.id, team, mine.answers, String(mine.tie || ""), state.round);
     if (r === "ok") status(dirty ? "Sparar…" : "Sparat ✓");
     else if (r === "locked") { status("Låst"); state.phase = "review"; applyState(false); }
+    else if (r === "reset") { wipe(); }
     else status("Kunde inte spara");
   } catch (e) { status("Ingen kontakt – försöker igen"); dirty = true; saveT = setTimeout(save, 3000); }
   saving = false;
@@ -114,13 +119,16 @@ async function save() {
 async function poll() {
   try {
     const s = await QuizAPI.state(Z.id);
-    if (s) { const moved = s.current_index !== state.current_index || s.phase !== state.phase; state = s; if (moved) applyState(true); }
+    if (s) {
+      const wasReset = state.round !== null && s.round !== state.round;
+      const moved = s.current_index !== state.current_index || s.phase !== state.phase; state = s;
+      if (wasReset) wipe(); else if (moved) applyState(true);
+    }
   } catch (e) {}
   setTimeout(poll, 3000);
 }
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
-team ? choose(team) : renderPick();
-poll();
+(async () => { try { const s = await QuizAPI.state(Z.id); if (s) state = s; } catch (e) {} team ? choose(team) : renderPick(); poll(); })();
 }
 </script>
 </body>
