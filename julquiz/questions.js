@@ -18,7 +18,7 @@ window.QUIZ = {
     { c: "H", t: "mc", q: "Genom vilken fred blev Helsingborg svenskt?", o: ["Freden i Brömsebro 1645", "Freden i Roskilde 1658", "Freden i Stolbova 1617"] },
     { c: "M", t: "mus", q: "Låt 3 i spellistan är en cover. Vilket år kom originalet, och vem skrev låten?", p: ["Årtal för originalet", "Vem skrev låten?"] },
     { c: "E", t: "txt", e: "🚪🪧🤫💘🎤🛬", q: "Vilken julfilm är det?" },
-    { c: "A", t: "mc", q: "Vilket är världens minsta land till ytan?", o: ["Monaco", "San Marino", "Vatikanstaten"] },
+    { c: "A", t: "mc", q: "Vilket är Europas näst minsta land till ytan?", o: ["San Marino", "Monaco", "Liechtenstein"] },
     { c: "H", t: "mc", q: "Hur djupt är Öresund på sitt djupaste ställe?", o: ["Cirka 30 meter", "Cirka 50 meter", "Cirka 70 meter"] },
     { c: "M", t: "mus", q: "Låt 4 i spellistan. Vilken låt, och vem framför den?" },
     { c: "A", t: "mc", q: "Vilket land skänker varje år julgranen som står på Trafalgar Square i London?", o: ["Sverige", "Norge", "Danmark"] },
