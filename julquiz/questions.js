@@ -6,7 +6,7 @@ window.QUIZ = {
   cats: { H: "Helsingborg", E: "Gissa julfilmen", M: "Musik", A: "Allmänbildning" },
   // t: mc = flerval A/B/C, txt = fritext (1 p), mus = låt + artist (2 p)
   questions: [
-    { c: "H", t: "mc", q: "Hur hög är Kärnan?", o: ["Cirka 25 meter", "Cirka 35 meter", "Cirka 50 meter"] },
+    { c: "H", t: "mc", q: "Hur hög är Kärnan?", o: ["33 meter", "35 meter", "37 meter"] },
     { c: "E", t: "txt", e: "🏠👦✈️🚨🎄", q: "Vilken julfilm är det?" },
     { c: "A", t: "mc", q: "Hur många ben har en spindel?", o: ["Sex", "Åtta", "Tio"] },
     { c: "M", t: "mus", q: "Låt 1 i spellistan. Vilken låt, och vem framför den?" },
