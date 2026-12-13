@@ -50,7 +50,7 @@
 <div id="app" class="wrap"><p class="mute">Laddar…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../shared/api.js?v=1797188274"></script>
-<script src="questions.js?v=1797189058"></script>
+<script src="questions.js?v=1797189091"></script>
 <script>
 {
 const Z = window.QUIZ, Q = Z.questions, L = "ABC", TEAMS = Z.teams;
@@ -64,7 +64,7 @@ const KEY = [
   {a:1},{a:0},{a:0},
   {s:["merry xmas everybody","merry christmas everybody"],a:["slade"],show:"Merry Xmas Everybody – Slade"},
   {a:2},{a:1},
-  {s:["santa baby"],a:["eartha kitt"],show:"Santa Baby – original: Eartha Kitt (1953)"},
+  {s:["1953"],a:["joan javits","javits","philip springer","phil springer","springer"],show:"Santa Baby: originalet kom 1953 (Eartha Kitt), skriven av Joan Javits och Philip Springer"},
   {ok:["love actually"],show:"Love Actually"},
   {a:2},{a:1},
   {s:["driving home for christmas","driving home"],a:["chris rea"],show:"Driving Home for Christmas – Chris Rea"},
@@ -109,6 +109,7 @@ function matches(ans, variants) {
   const toks = A.split(" ");
   return variants.some(v => {
     if ((" " + A + " ").includes(" " + v + " ") || A.replace(/ /g,"") === v.replace(/ /g,"")) return true;
+    if (/^\d+$/.test(v)) return false; // årtal och siffror måste stämma exakt
     const n = v.split(" ").length;
     for (let w = Math.max(1, n - 1); w <= n + 1; w++)
       for (let i = 0; i + w <= toks.length; i++) if (close(toks.slice(i, i + w).join(" "), v)) return true;

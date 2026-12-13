@@ -29,7 +29,7 @@
 <body>
 <div id="app" class="wrap"><p class="mute">Laddar…</p></div>
 <script src="../shared/api.js?v=1797188504"></script>
-<script src="questions.js?v=1797189058"></script>
+<script src="questions.js?v=1797189091"></script>
 <script>
 {
 const Z = window.QUIZ, Q = Z.questions, L = "ABC";
@@ -62,7 +62,7 @@ function card(q, i) {
   const v = mine.answers[i];
   let inp;
   if (q.t === "mc") inp = `<div class="abc">${q.o.map((o, k) => `<button data-q="${i}" data-v="${k}" class="${String(v) === String(k) ? "on" : ""}">${L[k]}</button>`).join("")}</div>`;
-  else if (q.t === "mus") inp = `<div class="two"><input data-q="${i}" data-f="s" placeholder="Låtens namn" autocomplete="off"><input data-q="${i}" data-f="a" placeholder="Artist" autocomplete="off"></div>`;
+  else if (q.t === "mus") inp = `<div class="two"><input data-q="${i}" data-f="s" placeholder="${esc((q.p || [])[0] || "Låtens namn")}" autocomplete="off"${q.p ? ' inputmode="numeric"' : ""}><input data-q="${i}" data-f="a" placeholder="${esc((q.p || [])[1] || "Artist")}" autocomplete="off"></div>`;
   else inp = `<input data-q="${i}" placeholder="Filmens namn" autocomplete="off">`;
   return `<div class="qc" id="qc${i}"><h3>Fråga ${i + 1} <span class="mute" style="font-weight:400">· ${esc(Z.cats[q.c])}</span></h3>${inp}</div>`;
 }
