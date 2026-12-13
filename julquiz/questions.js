@@ -21,7 +21,7 @@ window.QUIZ = {
     { c: "A", t: "mc", q: "Vilket är världens minsta land till ytan?", o: ["Monaco", "San Marino", "Vatikanstaten"] },
     { c: "H", t: "mc", q: "Hur djupt är Öresund på sitt djupaste ställe?", o: ["Cirka 30 meter", "Cirka 50 meter", "Cirka 70 meter"] },
     { c: "M", t: "mus", q: "Låt 4 i spellistan. Vilken låt, och vem framför den?" },
-    { c: "A", t: "mc", q: "Vad heter renen med den röda nosen?", o: ["Blixten", "Rudolf", "Komet"] },
+    { c: "A", t: "mc", q: "Vilket land skänker varje år julgranen som står på Trafalgar Square i London?", o: ["Sverige", "Norge", "Danmark"] },
     { c: "H", t: "mc", q: "Vilket kaffemärke grundades i Helsingborg?", o: ["Gevalia", "Löfbergs", "Zoégas"] },
     { c: "M", t: "mus", q: "Låt 5 i spellistan. Vilken låt, och vem framför den?" },
     { c: "A", t: "mc", q: "Vilken planet ligger närmast solen?", o: ["Merkurius", "Venus", "Mars"] },
