@@ -10,7 +10,7 @@ window.QUIZ = {
     { c: "E", t: "txt", e: "🏠👦✈️🚨🎄", q: "Vilken julfilm är det?" },
     { c: "A", t: "mc", q: "Hur många ben har en spindel?", o: ["Sex", "Åtta", "Tio"] },
     { c: "M", t: "mus", q: "Låt 1 i spellistan. Vilken låt, och vem framför den?" },
-    { c: "H", t: "mc", q: "Sofiero byggdes för en prins som sedan blev kung. Vem?", o: ["Karl XV", "Oscar II", "Gustaf V"] },
+    { c: "H", t: "mc", q: "Sofiero byggdes av en prins som sedan blev kung. Vem?", o: ["Karl XV", "Oscar II", "Gustaf V"] },
     { c: "A", t: "mc", q: "SVT på julafton: vilken klassiker kommer närmast efter Kalle Anka?", o: ["Kan du vissla Johanna?", "Sagan om Karl-Bertil Jonssons julafton", "Svensson, Svensson"] },
     { c: "H", t: "mc", q: "Vilket världskänt hjälpmedel mot röksug togs fram i Helsingborg?", o: ["Nicorette", "Zyban", "Snusfri"] },
     { c: "M", t: "mus", q: "Låt 2 i spellistan. Vilken låt, och vem framför den?" },
