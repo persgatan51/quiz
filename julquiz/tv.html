@@ -208,7 +208,7 @@ function render() {
     app.innerHTML = `<div class="bar"><span class="chip">${esc(Z.cats[q.c])}</span><div class="nav">
       <button id="prev">Förra</button><button id="rst">Starta om tiden</button><button class="pri" id="next">${g.i < Q.length - 1 ? "Nästa fråga" : "Till utslagsfrågan"}</button></div></div>
       <div class="tv"><div><div class="big qnum">Fråga ${g.i + 1} av ${Q.length}</div><h2 class="qtext">${esc(q.q)}</h2>${body}
-      ${q.t === "mus" ? `<p class="mute" style="font-size:20px">Spela låt ${musNo(g.i)} i spellistan i cirka 15 sekunder. 1 poäng för låten, 1 för artisten.</p>` : ""}${conn}</div>
+      ${q.t === "mus" ? `<p class="mute" style="font-size:20px">Spela låt ${musNo(g.i)} i spellistan i cirka 15 sekunder. 1 poäng för rätt årtal, 1 för låtskrivaren.</p>` : ""}${conn}</div>
       <div class="side">${ring()}<div class="panel"><p style="margin:0 0 6px;font-weight:800">Har svarat</p><div id="teams">${teamList()}</div></div>
       <div class="panel" style="text-align:center"><div id="qr"></div></div></div></div>`;
     drawTimer(); drawQR(120);
