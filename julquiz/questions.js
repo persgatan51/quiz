@@ -17,7 +17,7 @@ window.QUIZ = {
     { c: "A", t: "mc", q: "Vilket grundämne har den kemiska beteckningen Au?", o: ["Silver", "Aluminium", "Guld"] },
     { c: "H", t: "mc", q: "Genom vilken fred blev Helsingborg svenskt?", o: ["Freden i Brömsebro 1645", "Freden i Roskilde 1658", "Freden i Stolbova 1617"] },
     { c: "M", t: "mus", q: "Låt 3 i spellistan. Vilken låt, och vem framför den?" },
-    { c: "E", t: "txt", e: "🇬🇧🪧💌❤️🎄", q: "Vilken julfilm är det?" },
+    { c: "E", t: "txt", e: "🚪🪧🤫💘🎤🛬", q: "Vilken julfilm är det?" },
     { c: "A", t: "mc", q: "Vilket är världens minsta land till ytan?", o: ["Monaco", "San Marino", "Vatikanstaten"] },
     { c: "H", t: "mc", q: "Hur brett är Öresund på smalaste stället, mellan Helsingborg och Helsingør?", o: ["Cirka 4 km", "Cirka 8 km", "Cirka 12 km"] },
     { c: "M", t: "mus", q: "Låt 4 i spellistan. Vilken låt, och vem framför den?" },
