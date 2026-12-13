@@ -24,7 +24,7 @@ window.QUIZ = {
     { c: "A", t: "mc", q: "Vilket land skänker varje år julgranen som står på Trafalgar Square i London?", o: ["Sverige", "Norge", "Danmark"] },
     { c: "H", t: "mc", q: "Zoégas kaffe grundades i Helsingborg. Vilket år?", o: ["1866", "1886", "1906"] },
     { c: "M", t: "mus", q: "Låt 5 i spellistan. Vilken låt, och vem framför den?" },
-    { c: "A", t: "mc", q: "Vilken planet ligger närmast solen?", o: ["Merkurius", "Venus", "Mars"] },
+    { c: "A", t: "mc", q: "Vilken planet i vårt solsystem är varmast?", o: ["Merkurius", "Venus", "Mars"] },
     { c: "E", t: "txt", e: "💚😠🎁🏔️🎄", q: "Vilken julfilm är det?" },
     { c: "H", t: "mc", q: "Vilket år fick Helsingborgs stad Sofiero, när Gustaf VI Adolf dog?", o: ["1950", "1973", "1990"] },
     { c: "M", t: "mus", q: "Låt 6 i spellistan. Vilken låt, och vem framför den?" },
