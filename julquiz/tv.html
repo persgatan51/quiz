@@ -49,8 +49,8 @@
 <body>
 <div id="app" class="wrap"><p class="mute">Laddar…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="../shared/api.js?v=1797186762"></script>
-<script src="questions.js?v=1797187637"></script>
+<script src="../shared/api.js?v=1797187996"></script>
+<script src="questions.js?v=1797187996"></script>
 <script>
 {
 const Z = window.QUIZ, Q = Z.questions, L = "ABC", TEAMS = Z.teams;
@@ -146,11 +146,15 @@ async function pull() {
   try {
     const r = await QuizAPI.hostAnswers(Z.id, pin); const m = {};
     (r || []).forEach(x => { m[x.team] = {answers: x.answers || {}, tie: x.tie || ""}; });
-    const changed = JSON.stringify(m) !== JSON.stringify(rows); rows = m; online = true;
-    if (changed) softRender();
-  } catch (e) { online = false; }
-  setTimeout(pull, 3000);
+    const changed = JSON.stringify(m) !== JSON.stringify(rows); rows = m;
+    const was = online; online = true;
+    if (!was) render(); else if (changed) softRender();
+  } catch (e) { if (online) { online = false; render(); } }
+  clearTimeout(pullT); pullT = setTimeout(pull, 3000);
 }
+let pullT = null;
+document.addEventListener("visibilitychange", () => { if (!document.hidden && pin) pull(); });
+window.addEventListener("online", () => { if (pin) pull(); });
 function softRender() {
   if (game.phase === "lobby" || game.phase === "quiz" || game.phase === "tie") { const el = $("teams"); if (el) el.innerHTML = teamList(); }
   else render();
