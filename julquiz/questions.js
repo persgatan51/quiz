@@ -12,7 +12,7 @@ window.QUIZ = {
     { c: "M", t: "mus", q: "Låt 1 i spellistan. Vilken låt, och vem framför den?" },
     { c: "H", t: "mc", q: "Sofiero byggdes av en prins som sedan blev kung. Vem?", o: ["Karl XV", "Oscar II", "Gustaf V"] },
     { c: "A", t: "mc", q: "SVT på julafton: vilket program kommer närmast efter Kalle Ankas jul?", o: ["Kan du vissla Johanna?", "Sagan om Karl-Bertil Jonssons julafton", "Svensson, Svensson"] },
-    { c: "H", t: "mc", q: "Vilket världskänt hjälpmedel mot röksug togs fram i Helsingborg?", o: ["Nicorette", "Zyban", "Snusfri"] },
+    { c: "H", t: "mc", q: "Vilket världskänt hjälpmedel mot röksug togs fram i Helsingborg?", o: ["Nicorette", "Nicotinell", "NiQuitin"] },
     { c: "M", t: "mus", q: "Låt 2 i spellistan. Vilken låt, och vem framför den?" },
     { c: "A", t: "mc", q: "Vilket grundämne har den kemiska beteckningen Au?", o: ["Silver", "Aluminium", "Guld"] },
     { c: "H", t: "mc", q: "Genom vilken fred blev Helsingborg svenskt?", o: ["Freden i Brömsebro 1645", "Freden i Roskilde 1658", "Freden i Stolbova 1617"] },
