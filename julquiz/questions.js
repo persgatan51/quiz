@@ -26,7 +26,7 @@ window.QUIZ = {
     { c: "M", t: "mus", q: "Låt 5 i spellistan. Vilken låt, och vem framför den?" },
     { c: "A", t: "mc", q: "Vilken planet i vårt solsystem är varmast?", o: ["Merkurius", "Venus", "Mars"] },
     { c: "E", t: "txt", e: "💚😠🎁🏔️🎄", q: "Vilken julfilm är det?" },
-    { c: "H", t: "mc", q: "Vilket år fick Helsingborgs stad Sofiero, när Gustaf VI Adolf dog?", o: ["1950", "1973", "1990"] },
+    { c: "H", t: "mc", q: "Vilket år fick Helsingborgs stad Sofiero?", o: ["1969", "1973", "1977"] },
     { c: "M", t: "mus", q: "Låt 6 i spellistan. Vilken låt, och vem framför den?" },
     { c: "A", t: "mc", q: "Hur många minuter har ett dygn?", o: ["1 240", "1 440", "1 640"] },
     { c: "H", t: "mc", q: "När började Kärnan byggas?", o: ["1100-talet", "1310-talet", "1500-talet"] },
