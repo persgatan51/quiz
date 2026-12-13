@@ -33,5 +33,5 @@ window.QUIZ = {
     { c: "M", t: "mus", q: "Låt 7 i spellistan. Vilken låt, och vem framför den?" },
     { c: "A", t: "mc", q: "Från vilket land kommer traditionen med julgran?", o: ["England", "Tyskland", "Sverige"] },
   ],
-  tie: { q: "Utslagsfråga: Hur många invånare hade Helsingborgs kommun år 2022?" },
+  tie: { q: "Utslagsfråga: Hur många invånare hade Helsingborgs kommun vid årsskiftet 2025/2026?" },
 };
