@@ -50,7 +50,7 @@
 <div id="app" class="wrap"><p class="mute">Laddar…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../shared/api.js?v=1797188274"></script>
-<script src="questions.js?v=1797189401"></script>
+<script src="questions.js?v=1797190279"></script>
 <script>
 {
 const Z = window.QUIZ, Q = Z.questions, L = "ABC", TEAMS = Z.teams;
@@ -60,22 +60,22 @@ const KEY = [
   {a:1},
   {ok:["ensam hemma","home alone"],show:"Ensam hemma"},
   {a:1},
-  {s:["1984"],a:["george michael","michael"],show:"Last Christmas: originalet kom 1984 (Wham!), skriven av George Michael"},
+  {s:["1984"],a:["wham","george michael"],show:"Last Christmas: originalet kom 1984 och framfördes av Wham!"},
   {a:1},{a:0},{a:0},
-  {s:["1957"],a:["joe beal","beal","jim boothe","boothe"],show:"Jingle Bell Rock: originalet kom 1957 (Bobby Helms), skriven av Joe Beal och Jim Boothe"},
+  {s:["1957"],a:["bobby helms","helms"],show:"Jingle Bell Rock: originalet kom 1957 och framfördes av Bobby Helms"},
   {a:2},{a:1},
-  {s:["1994"],a:["mariah carey","mariah","walter afanasieff","afanasieff"],show:"All I Want for Christmas Is You: originalet kom 1994, skriven av Mariah Carey och Walter Afanasieff"},
+  {s:["1994"],a:["mariah carey","mariah"],show:"All I Want for Christmas Is You: originalet kom 1994 och framfördes av Mariah Carey"},
   {ok:["love actually"],show:"Love Actually"},
   {a:1},{a:1},
-  {s:["1944"],a:["hugh martin","ralph blane","martin","blane"],show:"Have Yourself a Merry Little Christmas: originalet kom 1944 (Judy Garland), skriven av Hugh Martin och Ralph Blane"},
+  {s:["1944"],a:["judy garland","garland"],show:"Have Yourself a Merry Little Christmas: originalet kom 1944 och framfördes av Judy Garland"},
   {a:1},{a:1},
-  {s:["1971","1972"],a:["john lennon","lennon","yoko ono","yoko"],show:"Happy Xmas (War Is Over): originalet kom 1971, skriven av John Lennon och Yoko Ono"},
+  {s:["1971","1972"],a:["john lennon","lennon","yoko ono","yoko","plastic ono band"],show:"Happy Xmas (War Is Over): originalet kom 1971 och framfördes av John Lennon och Yoko Ono"},
   {a:1},
   {ok:["grinchen","grinch","hur grinchen stal julen"],show:"Grinchen"},
   {a:1},
-  {s:["1958"],a:["johnny marks","marks"],show:"Rockin' Around the Christmas Tree: originalet kom 1958 (Brenda Lee), skriven av Johnny Marks"},
+  {s:["1958"],a:["brenda lee"],show:"Rockin' Around the Christmas Tree: originalet kom 1958 och framfördes av Brenda Lee"},
   {a:1},{a:1},
-  {s:["1953"],a:["joan javits","javits","philip springer","phil springer","springer"],show:"Santa Baby: originalet kom 1953 (Eartha Kitt), skriven av Joan Javits och Philip Springer"},
+  {s:["1953"],a:["eartha kitt","kitt"],show:"Santa Baby: originalet kom 1953 och framfördes av Eartha Kitt"},
   {a:1},
 ];
 const TIE = {a:152777, show:"152 777 (31 december 2025)"};
@@ -208,7 +208,7 @@ function render() {
     app.innerHTML = `<div class="bar"><span class="chip">${esc(Z.cats[q.c])}</span><div class="nav">
       <button id="prev">Förra</button><button id="rst">Starta om tiden</button><button class="pri" id="next">${g.i < Q.length - 1 ? "Nästa fråga" : "Till utslagsfrågan"}</button></div></div>
       <div class="tv"><div><div class="big qnum">Fråga ${g.i + 1} av ${Q.length}</div><h2 class="qtext">${esc(q.q)}</h2>${body}
-      ${q.t === "mus" ? `<p class="mute" style="font-size:20px">Spela låt ${musNo(g.i)} i spellistan i cirka 15 sekunder. 1 poäng för rätt årtal, 1 för låtskrivaren.</p>` : ""}${conn}</div>
+      ${q.t === "mus" ? `<p class="mute" style="font-size:20px">Spela låt ${musNo(g.i)} i spellistan i cirka 15 sekunder. 1 poäng för rätt årtal, 1 för vem som framförde originalet.</p>` : ""}${conn}</div>
       <div class="side">${ring()}<div class="panel"><p style="margin:0 0 6px;font-weight:800">Har svarat</p><div id="teams">${teamList()}</div></div>
       <div class="panel" style="text-align:center"><div id="qr"></div></div></div></div>`;
     drawTimer(); drawQR(120);
