@@ -6,13 +6,16 @@
 <title>Stora julquizet – svara</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/quiz.css?v=1797188480">
+<link rel="stylesheet" href="../shared/quiz.css?v=1797188504">
 <style>
 .team{max-width:640px;margin:0 auto}
 .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:20px}
 .pick button{min-height:72px;font-size:20px;font-weight:800;background:var(--red)}
-.qc{background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;scroll-margin-top:80px}
-.qc.cur{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,196,69,.25)}
+.qc{display:none;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;scroll-margin-top:80px}
+.qc.cur{display:block;border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,196,69,.25);padding:20px;margin-top:12px}
+.qc.cur h3{font-size:24px;margin-bottom:14px}
+.qc.cur .abc button{min-height:88px;font-size:36px}
+.wait{text-align:center;padding:40px 10px}
 .qc h3{margin:0 0 8px;font-size:17px;line-height:1.35}
 .qc .em{font-size:36px;margin-bottom:6px}
 .abc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -25,8 +28,8 @@
 </head>
 <body>
 <div id="app" class="wrap"><p class="mute">Laddar…</p></div>
-<script src="../shared/api.js?v=1797188480"></script>
-<script src="questions.js?v=1797188480"></script>
+<script src="../shared/api.js?v=1797188504"></script>
+<script src="questions.js?v=1797188504"></script>
 <script>
 {
 const Z = window.QUIZ, Q = Z.questions, L = "ABC";
@@ -44,7 +47,7 @@ function status(t) { const s = document.getElementById("saved"); if (s) s.textCo
 function renderPick() {
   rendered = false;
   app.innerHTML = `<div class="team"><span class="chip">${esc(Z.title)}</span><h1 style="font-size:40px;margin:16px 0 6px">Vilket lag är ni?</h1>
-    <p class="mute">En telefon per lag. Frågorna visas på tv:n – här fyller ni bara i svaren. De sparas direkt och kan ändras ända tills rättningen börjar.</p>
+    <p class="mute">En telefon per lag. Frågorna visas på tv:n, en i taget – här svarar ni på den fråga som visas just nu. Svaren sparas direkt.</p>
     <div class="pick">${Z.teams.map(n => `<button data-t="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>`;
   app.querySelectorAll(".pick button").forEach(b => b.onclick = () => choose(b.dataset.t));
 }
@@ -66,10 +69,10 @@ function card(q, i) {
 function renderTeam() {
   rendered = true;
   app.innerHTML = `<div class="team"><div class="sticky"><b style="font-size:20px">${esc(team)}</b><span class="saved mute" id="saved">Redo</span></div>
-    <div id="lockmsg"></div>
+    <div id="lockmsg"></div><div id="waitmsg"></div>
     ${Q.map(card).join("")}
     <div class="qc" id="qctie"><h3>Utslagsfråga</h3><input id="tie" inputmode="numeric" placeholder="Svara med en siffra" autocomplete="off"></div>
-    <button id="sw" style="margin:8px 0 40px">Byt lag</button></div>`;
+    <button id="sw" style="margin:24px 0 40px">Byt lag</button></div>`;
   app.querySelectorAll("input[data-q]").forEach(el => {
     const i = el.dataset.q, f = el.dataset.f, v = mine.answers[i];
     el.value = f ? ((v && typeof v === "object" ? v[f] : "") || "") : (typeof v === "string" ? v : "");
@@ -93,11 +96,13 @@ function applyState(scroll) {
   if (!rendered) return;
   const lk = locked();
   app.querySelectorAll("input, .abc button").forEach(el => el.disabled = lk);
-  document.getElementById("lockmsg").innerHTML = lk ? `<div class="note">Rättningen har börjat, så svaren är låsta. Titta på tv:n!</div>` : "";
+  document.getElementById("lockmsg").innerHTML = lk ? `<div class="note">Pennorna ner! Svaren är inlämnade och rättningen visas på tv:n.</div>` : "";
   document.querySelectorAll(".qc.cur").forEach(e => e.classList.remove("cur"));
   const id = state.phase === "tie" ? "qctie" : state.phase === "quiz" ? "qc" + state.current_index : null;
   const el = id && document.getElementById(id);
-  if (el) { el.classList.add("cur"); if (scroll && !el.contains(document.activeElement)) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  if (el) el.classList.add("cur");
+  const w = document.getElementById("waitmsg");
+  w.innerHTML = el ? "" : lk ? "" : `<div class="wait"><h2 style="font-size:30px">Snart börjar det!</h2><p class="mute">Titta på tv:n. Svarsknapparna dyker upp här när första frågan visas.</p></div>`;
 }
 function wipe() {
   clearTimeout(saveT); dirty = false; mine = { answers: {}, tie: "" };
@@ -125,7 +130,7 @@ async function poll() {
       if (wasReset) wipe(); else if (moved) applyState(true);
     }
   } catch (e) {}
-  setTimeout(poll, 3000);
+  setTimeout(poll, 2000);
 }
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 (async () => { try { const s = await QuizAPI.state(Z.id); if (s) state = s; } catch (e) {} team ? choose(team) : renderPick(); poll(); })();
