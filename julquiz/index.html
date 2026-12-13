@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stora julquizet – svara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quiz.css">
+<style>
+.team{max-width:640px;margin:0 auto}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:20px}
+.pick button{min-height:72px;font-size:20px;font-weight:800;background:var(--red)}
+.qc{background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;scroll-margin-top:80px}
+.qc.cur{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,196,69,.25)}
+.qc h3{margin:0 0 8px;font-size:17px;line-height:1.35}
+.qc .em{font-size:36px;margin-bottom:6px}
+.abc{display:grid;gap:8px}
+.abc button{text-align:left;font-size:16px;line-height:1.3}
+.abc b{display:inline-block;width:1.6em}
+.sticky{position:sticky;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 10px;background:var(--bg);z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.saved{font-size:14px;white-space:nowrap}
+.two{display:grid;gap:8px}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"><p class="mute">Laddar…</p></div>
+<script src="../shared/api.js"></script>
+<script src="questions.js"></script>
+<script>
+{
+const Z = window.QUIZ, Q = Z.questions, L = "ABC";
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "quiz-team-" + Z.id;
+let team = null; try { team = localStorage.getItem(KEY); } catch (e) {}
+if (team && !Z.teams.includes(team)) team = null;
+let mine = { answers: {}, tie: "" }, state = { current_index: 0, phase: "lobby" };
+let saveT = null, saving = false, dirty = false, rendered = false;
+
+const locked = () => ["review", "final"].includes(state.phase);
+function status(t) { const s = document.getElementById("saved"); if (s) s.textContent = t; }
+
+function renderPick() {
+  rendered = false;
+  app.innerHTML = `<div class="team"><span class="chip">${esc(Z.title)}</span><h1 style="font-size:40px;margin:16px 0 6px">Vilket lag är ni?</h1>
+    <p class="mute">En telefon per lag. Svaren sparas direkt och kan ändras ända tills rättningen börjar.</p>
+    <div class="pick">${Z.teams.map(n => `<button data-t="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>`;
+  app.querySelectorAll(".pick button").forEach(b => b.onclick = () => choose(b.dataset.t));
+}
+async function choose(t) {
+  team = t; try { localStorage.setItem(KEY, t); } catch (e) {}
+  app.innerHTML = `<div class="team"><p class="mute">Hämtar era svar…</p></div>`;
+  try { const r = await QuizAPI.teamAnswers(Z.id, t); mine = r ? { answers: r.answers || {}, tie: r.tie || "" } : { answers: {}, tie: "" }; }
+  catch (e) { mine = { answers: {}, tie: "" }; }
+  renderTeam();
+}
+function card(q, i) {
+  const v = mine.answers[i];
+  let inp;
+  if (q.t === "mc") inp = `<div class="abc">${q.o.map((o, k) => `<button data-q="${i}" data-v="${k}" class="${String(v) === String(k) ? "on" : ""}"><b>${L[k]}</b>${esc(o)}</button>`).join("")}</div>`;
+  else if (q.t === "mus") inp = `<div class="two"><input data-q="${i}" data-f="s" placeholder="Låtens namn" autocomplete="off"><input data-q="${i}" data-f="a" placeholder="Artist" autocomplete="off"></div>`;
+  else inp = `<input data-q="${i}" placeholder="Filmens namn" autocomplete="off">`;
+  return `<div class="qc" id="qc${i}"><h3>${i + 1}. ${esc(q.q)}</h3>${q.e ? `<div class="em">${q.e}</div>` : ""}${inp}</div>`;
+}
+function renderTeam() {
+  rendered = true;
+  app.innerHTML = `<div class="team"><div class="sticky"><b style="font-size:20px">${esc(team)}</b><span class="saved mute" id="saved">Redo</span></div>
+    <div id="lockmsg"></div>
+    ${Q.map(card).join("")}
+    <div class="qc" id="qctie"><h3>${esc(Z.tie.q)}</h3><input id="tie" inputmode="numeric" placeholder="Svara med en siffra" autocomplete="off"></div>
+    <button id="sw" style="margin:8px 0 40px">Byt lag</button></div>`;
+  app.querySelectorAll("input[data-q]").forEach(el => {
+    const i = el.dataset.q, f = el.dataset.f, v = mine.answers[i];
+    el.value = f ? ((v && typeof v === "object" ? v[f] : "") || "") : (typeof v === "string" ? v : "");
+    el.oninput = () => {
+      if (f) { const o = (mine.answers[i] && typeof mine.answers[i] === "object") ? { ...mine.answers[i] } : {}; o[f] = el.value; mine.answers[i] = o; }
+      else mine.answers[i] = el.value;
+      queue();
+    };
+  });
+  const tie = document.getElementById("tie"); tie.value = mine.tie || ""; tie.oninput = () => { mine.tie = tie.value; queue(); };
+  app.querySelectorAll(".abc button").forEach(b => b.onclick = () => {
+    if (locked()) return;
+    mine.answers[b.dataset.q] = +b.dataset.v;
+    b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    queue();
+  });
+  document.getElementById("sw").onclick = () => { team = null; mine = { answers: {}, tie: "" }; try { localStorage.removeItem(KEY); } catch (e) {} renderPick(); };
+  applyState(true);
+}
+function applyState(scroll) {
+  if (!rendered) return;
+  const lk = locked();
+  app.querySelectorAll("input, .abc button").forEach(el => el.disabled = lk);
+  document.getElementById("lockmsg").innerHTML = lk ? `<div class="note">Rättningen har börjat, så svaren är låsta. Titta på tv:n!</div>` : "";
+  document.querySelectorAll(".qc.cur").forEach(e => e.classList.remove("cur"));
+  const id = state.phase === "tie" ? "qctie" : state.phase === "quiz" ? "qc" + state.current_index : null;
+  const el = id && document.getElementById(id);
+  if (el) { el.classList.add("cur"); if (scroll && !el.contains(document.activeElement)) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+}
+function queue() { dirty = true; status("Sparar…"); clearTimeout(saveT); saveT = setTimeout(save, 600); }
+async function save() {
+  if (saving) { saveT = setTimeout(save, 400); return; }
+  saving = true; dirty = false;
+  try {
+    const r = await QuizAPI.submit(Z.id, team, mine.answers, String(mine.tie || ""));
+    if (r === "ok") status(dirty ? "Sparar…" : "Sparat ✓");
+    else if (r === "locked") { status("Låst"); state.phase = "review"; applyState(false); }
+    else status("Kunde inte spara");
+  } catch (e) { status("Ingen kontakt – försöker igen"); dirty = true; saveT = setTimeout(save, 3000); }
+  saving = false;
+}
+async function poll() {
+  try {
+    const s = await QuizAPI.state(Z.id);
+    if (s) { const moved = s.current_index !== state.current_index || s.phase !== state.phase; state = s; if (moved) applyState(true); }
+  } catch (e) {}
+  setTimeout(poll, 3000);
+}
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+team ? choose(team) : renderPick();
+poll();
+}
+</script>
+</body>
+</html>
