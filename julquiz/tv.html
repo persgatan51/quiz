@@ -42,6 +42,7 @@
 .brow.first .fill{background:var(--gold);color:#1c1300}
 .scroll{overflow-x:auto}
 .pin{max-width:420px;margin:12vh auto;text-align:center}
+.fact{font-size:clamp(18px,1.7vw,26px);line-height:1.4;background:var(--bg2);border-left:4px solid var(--gold);border-radius:10px;padding:12px 16px;margin:0 0 18px;max-width:60ch}
 .conn{font-size:14px}
 @media(max-width:900px){.tv,.lobby{grid-template-columns:minmax(0,1fr)}.timer{width:130px;height:130px}.timer span{font-size:40px}}
 </style>
@@ -50,35 +51,41 @@
 <div id="app" class="wrap"><p class="mute">Laddar…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../shared/api.js?v=1797188274"></script>
-<script src="questions.js?v=1797190279"></script>
+<script src="questions.js?v=1797227538"></script>
 <script>
 {
 const Z = window.QUIZ, Q = Z.questions, L = "ABC", TEAMS = Z.teams;
 // ---- Facit (finns bara här) ----
 // mc: index för rätt alternativ. txt: godkända svar. mus: s = låt, a = artist.
 const KEY = [
-  {a:1},
-  {ok:["ensam hemma","home alone"],show:"Ensam hemma"},
-  {a:1},
-  {s:["1984"],a:["wham","george michael"],show:"Last Christmas: originalet kom 1984 och framfördes av Wham!"},
-  {a:1},{a:0},{a:0},
-  {s:["1957"],a:["bobby helms","helms"],show:"Jingle Bell Rock: originalet kom 1957 och framfördes av Bobby Helms"},
-  {a:2},{a:1},
-  {s:["1994"],a:["mariah carey","mariah"],show:"All I Want for Christmas Is You: originalet kom 1994 och framfördes av Mariah Carey"},
-  {ok:["love actually"],show:"Love Actually"},
-  {a:1},{a:1},
-  {s:["1944"],a:["judy garland","garland"],show:"Have Yourself a Merry Little Christmas: originalet kom 1944 och framfördes av Judy Garland"},
-  {a:1},{a:1},
-  {s:["1971","1972"],a:["john lennon","lennon","yoko ono","yoko","plastic ono band"],show:"Happy Xmas (War Is Over): originalet kom 1971 och framfördes av John Lennon och Yoko Ono"},
-  {a:1},
-  {ok:["grinchen","grinch","hur grinchen stal julen"],show:"Grinchen"},
-  {a:1},
-  {s:["1958"],a:["brenda lee"],show:"Rockin' Around the Christmas Tree: originalet kom 1958 och framfördes av Brenda Lee"},
-  {a:1},{a:1},
-  {s:["1953"],a:["eartha kitt","kitt"],show:"Santa Baby: originalet kom 1953 och framfördes av Eartha Kitt"},
-  {a:1},
+  {a:2,f:"Kärnan är det enda som finns kvar av Helsingborgs medeltida borg. Murarna är upp till 4,5 meter tjocka."},
+  {ok:["ensam hemma","home alone"],show:"Ensam hemma",f:"Ensam hemma kom 1990 och är en av de mest inkomstbringande komedierna genom tiderna. Huset i filmen ligger i Winnetka utanför Chicago."},
+  {a:0,f:"Spindlar är inte insekter utan spindeldjur – insekter har sex ben. De flesta spindlar har dessutom åtta ögon."},
+  {s:["1984"],a:["wham","george michael"],show:"Last Christmas: originalet kom 1984 och framfördes av Wham!",f:"Wham! skänkte intäkterna från singeln till svältkatastrofen i Etiopien. Låten blev etta i Storbritannien först 2021, 37 år efter släppet."},
+  {a:2,f:"Slottet är uppkallat efter Oscar II:s hustru, drottning Sofia. Det byggdes på 1860-talet som sommarresidens."},
+  {a:0,f:"Kan du vissla Johanna? bygger på Ulf Starks bok och sändes första gången 1994. Sedan dess har den blivit en julaftonsklassiker."},
+  {a:1,f:"Världens första nikotintuggummi togs fram av läkemedelsbolaget Leo i Helsingborg på 1970-talet."},
+  {s:["1957"],a:["bobby helms","helms"],show:"Jingle Bell Rock: originalet kom 1957 och framfördes av Bobby Helms",f:"Jingle Bell Rock blev Bobby Helms största hit. En ny generation lärde sig låten genom filmen Mean Girls från 2004."},
+  {a:2,f:"Au kommer från latinets aurum, som betyder guld. Allt guld som någonsin brutits skulle rymmas i en kub med drygt 20 meters sida."},
+  {a:1,f:"Freden slöts efter att Karl X Gustav marscherat med sin armé över de frusna Bälten. Skåne, Halland och Blekinge blev då svenska."},
+  {s:["1994"],a:["mariah carey","mariah"],show:"All I Want for Christmas Is You: originalet kom 1994 och framfördes av Mariah Carey",f:"Låten blev etta på Billboard först 2019, 25 år efter att den släpptes. Den drar fortfarande in miljoner varje jul."},
+  {ok:["love actually"],show:"Love Actually",f:"Love Actually från 2003 följer ett tiotal kärlekshistorier i London veckorna före jul. Hugh Grant spelar Storbritanniens premiärminister."},
+  {a:0,f:"Monaco är ungefär 2 kvadratkilometer – mindre än Central Park i New York. Bara Vatikanstaten är mindre."},
+  {a:0,f:"Det djupaste stället ligger vid Ven och kallas Landskronadjupet. Längre söderut, vid Drogden, är det bara runt 8 meter djupt."},
+  {s:["1944"],a:["judy garland","garland"],show:"Have Yourself a Merry Little Christmas: originalet kom 1944 och framfördes av Judy Garland",f:"Judy Garland sjöng låten i filmen Meet Me in St. Louis. Texten var först så dyster att hon bad om att få den ändrad."},
+  {a:1,f:"Oslo har skänkt granen varje år sedan 1947 som tack för Storbritanniens stöd under andra världskriget."},
+  {a:2,f:"Grundaren Carlos Zoéga hade italienska rötter och öppnade en kolonialvaruhandel i Helsingborg. I dag ägs märket av Nestlé."},
+  {s:["1971","1972"],a:["john lennon","lennon","yoko ono","yoko","plastic ono band"],show:"Happy Xmas (War Is Over): originalet kom 1971 och framfördes av John Lennon och Yoko Ono",f:"Låten var en protest mot Vietnamkriget och bygger på kampanjen War Is Over (If You Want It). Barnkören är Harlem Community Choir."},
+  {a:0,f:"Venus tjocka koldioxidatmosfär håller ytan på runt 460 grader – varmt nog att smälta bly. Merkurius saknar atmosfär och blir iskall på nattsidan."},
+  {ok:["grinchen","grinch","hur grinchen stal julen"],show:"Grinchen",f:"Grinchen skapades av Dr. Seuss i en bok från 1957. Jim Carrey spelade honom i filmen från 2000."},
+  {a:2,f:"Gustaf VI Adolf testamenterade Sofiero till staden. Han var en hängiven trädgårdsmänniska, och parken är känd för sina rhododendron."},
+  {s:["1958"],a:["brenda lee"],show:"Rockin' Around the Christmas Tree: originalet kom 1958 och framfördes av Brenda Lee",f:"Brenda Lee var bara 13 år när hon spelade in låten. Den skrevs av Johnny Marks, som också skrev Rudolf med röda mulen."},
+  {a:1,f:"Två hjärtan pumpar blod genom gälarna och ett till resten av kroppen. Blodet är dessutom blått, eftersom det bygger på koppar i stället för järn."},
+  {a:0,f:"Kärnan byggdes av danskarna för att kontrollera Öresund. Tornet restaurerades 1893–1894 och är i dag stadens symbol."},
+  {s:["1953"],a:["eartha kitt","kitt"],show:"Santa Baby: originalet kom 1953 och framfördes av Eartha Kitt",f:"Eartha Kitt blev senare känd som Catwoman i tv-serien Batman på 1960-talet."},
+  {a:1,f:"Edward Johnson, Edisons kompanjon, satte 80 handmålade glödlampor i rött, vitt och blått på granen. Innan dess var det levande ljus som gällde."},
 ];
-const TIE = {a:152777, show:"152 777 (31 december 2025)"};
+const TIE = {a:152777, show:"152 777 (31 december 2025)", f:"Helsingborg är Skånes näst största kommun, efter Malmö."};
 const SECS = 85;
 const MAXP = q => q.t === "mus" ? 2 : 1;
 const MAX = Q.reduce((s, q) => s + MAXP(q), 0);
@@ -238,6 +245,7 @@ function render() {
       <button id="prev">Förra</button><button class="pri" id="next">${g.i < Q.length - 1 ? "Nästa" : "Visa resultatet"}</button></div></div>
       <div class="tv review"><div><h2 class="qtext" style="font-size:clamp(26px,2.8vw,44px);margin-bottom:12px">${esc(q.q)}</h2>
       ${q.e ? `<div class="emoji" style="font-size:72px;margin:0 0 10px">${q.e}</div>` : ""}${opts}
+      ${KEY[g.i].f ? `<p class="fact">💡 ${esc(KEY[g.i].f)}</p>` : ""}
       <div class="scroll"><table><thead><tr><th>Lag</th><th>Svar</th><th>Poäng</th></tr></thead><tbody>${trs}</tbody></table></div>
       <p class="mute" style="font-size:15px">Poängen sätts automatiskt. Klicka för att ändra om bedömningen blev fel.</p>${conn}</div>
       <div class="side"><div class="panel"><p style="margin:0 0 6px;font-weight:800">Ställning</p>${ranking().map(r => `<div class="trow"><span>${esc(r.t)}</span><b>${r.s} p</b></div>`).join("")}</div></div></div>`;
@@ -256,6 +264,7 @@ function render() {
     app.innerHTML = `<div class="bar"><span class="chip">Resultat</span><div class="nav"><button id="back">Tillbaka till rättningen</button><button id="home">Startsidan</button></div></div>
       <h1 style="font-size:clamp(40px,6vw,88px);margin-bottom:8px">${esc(r[0].t)} vinner!</h1>
       <p class="mute" style="font-size:20px;margin:0 0 28px">${tied ? `Lika poäng – utslagsfrågan avgjorde. Rätt svar: ${TIE.show}.` : `Max var ${MAX} poäng. Utslagsfrågan: ${TIE.show}.`}</p>
+      <p class="fact">💡 ${esc(TIE.f)}</p>
       <div class="board">${r.map((x, k) => `<div class="brow ${k ? "" : "first"}"><span class="big">${k + 1}.</span><div class="fill" style="width:${Math.max(28, x.s / top * 100)}%">${esc(x.t)}</div><b>${x.s} p</b></div>`).join("")}</div>
       <p class="mute" style="margin-top:24px" id="ties"></p>`;
     $("ties").textContent = "Utslagsfrågan: " + TEAMS.map(t => t + " " + (((rows[t] || {}).tie) || "–")).join(" · ");
