@@ -3,9 +3,9 @@
 window.QuizAPI = (() => {
   const URL = "https://qgwhualdscphhwvfwvbd.supabase.co";
   const KEY = "sb_publishable_S9-skZ-IfYnp4FedA1YNXw_iQKTTGAJ";
-  async function rpc(fn, args) {
+  async function rpc(fn, args, keepalive) {
     const r = await fetch(`${URL}/rest/v1/rpc/${fn}`, {
-      method: "POST",
+      method: "POST", keepalive: !!keepalive,
       headers: { apikey: KEY, "Content-Type": "application/json" },
       body: JSON.stringify(args),
     });
@@ -19,6 +19,8 @@ window.QuizAPI = (() => {
     teamAnswers: (quiz, team) => rpc("quiz_team_answers", { p_quiz: quiz, p_team: team }).then((r) => (r && r[0]) || null),
     hostSet: (quiz, pin, i, phase) => rpc("quiz_host_set", { p_quiz: quiz, p_pin: pin, p_index: i, p_phase: phase }),
     hostAnswers: (quiz, pin) => rpc("quiz_host_answers", { p_quiz: quiz, p_pin: pin }),
+    away: (quiz, team, key, i, phase, secs, round) => rpc("quiz_away_log", { p_quiz: quiz, p_team: team, p_key: key, p_index: i, p_phase: phase, p_secs: secs ?? null, p_round: round ?? null }, true),
+    hostAway: (quiz, pin) => rpc("quiz_host_away", { p_quiz: quiz, p_pin: pin }),
     hostReset: (quiz, pin) => rpc("quiz_host_reset", { p_quiz: quiz, p_pin: pin }),
   };
 })();

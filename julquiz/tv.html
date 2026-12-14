@@ -44,13 +44,17 @@
 .pin{max-width:420px;margin:12vh auto;text-align:center}
 .fact{font-size:clamp(18px,1.7vw,26px);line-height:1.4;background:var(--bg2);border-left:4px solid var(--gold);border-radius:10px;padding:12px 16px;margin:0 0 18px;max-width:60ch}
 .conn{font-size:14px}
+.away{font-size:14px;color:#ffb4a8;font-weight:600;margin:2px 0 0 20px}
+.away.now{color:#fff;background:var(--red);border-radius:6px;padding:1px 6px;display:inline-block;animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.55}}
+.flag{display:block;font-size:14px;color:#ffb4a8;font-weight:600;margin-top:2px}
 @media(max-width:900px){.tv,.lobby{grid-template-columns:minmax(0,1fr)}.timer{width:130px;height:130px}.timer span{font-size:40px}}
 </style>
 </head>
 <body>
 <div id="app" class="wrap"><p class="mute">Laddar…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="../shared/api.js?v=1797188274"></script>
+<script src="../shared/api.js?v=1797300000"></script>
 <script src="questions.js?v=1797227538"></script>
 <script>
 {
@@ -101,6 +105,7 @@ let game = {i: 0, phase: "lobby"};
 let rows = {};            // team -> {answers, tie}
 let ovr = store.get("quiz-ovr-" + Z.id, {});   // "q|team" -> points
 let online = false, timer = null, left = SECS;
+let aways = [];           // {team, q_index, phase, secs, ongoing}
 
 // ---- Fuzzy-rättning ----
 const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g, " ").trim();
@@ -154,7 +159,8 @@ async function pull() {
   try {
     const r = await QuizAPI.hostAnswers(Z.id, pin); const m = {};
     (r || []).forEach(x => { m[x.team] = {answers: x.answers || {}, tie: x.tie || ""}; });
-    const changed = JSON.stringify(m) !== JSON.stringify(rows); rows = m;
+    let aw = aways; try { aw = ((await QuizAPI.hostAway(Z.id, pin)) || []).filter(x => x.ongoing ? x.secs >= 2 : x.secs >= 2); } catch (e) {}
+    const changed = JSON.stringify(m) !== JSON.stringify(rows) || JSON.stringify(aw) !== JSON.stringify(aways); rows = m; aways = aw;
     const was = online; online = true;
     if (!was) render(); else if (changed) softRender();
   } catch (e) { if (online) { online = false; render(); } }
@@ -172,7 +178,17 @@ function softRender() {
 function startTimer() { clearInterval(timer); left = SECS; drawTimer(); timer = setInterval(() => { left = Math.max(0, left - 1); drawTimer(); if (!left) clearInterval(timer); }, 1000); }
 function drawTimer() { const r = $("ring"), n = $("tleft"); if (!r) return; r.style.strokeDashoffset = String(440 * (1 - left / SECS)); n.textContent = left; r.style.stroke = left <= 10 ? "var(--red)" : "var(--gold)"; }
 const ring = () => `<div class="timer"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/><circle id="ring" cx="80" cy="80" r="70" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="440"/></svg><span id="tleft">${left}</span></div>`;
-const teamList = () => TEAMS.map(t => `<div class="trow"><span><span class="dot ${rows[t] ? "on" : ""}"></span>${esc(t)}</span><span class="mute">${answeredCount(t)}/${Q.length}</span></div>`).join("");
+// ---- Fuskvakt ----
+const fmtS = n => n >= 60 ? Math.floor(n / 60) + " min " + (n % 60) + " s" : n + " s";
+const awayAt = (t, i, ph) => aways.filter(x => x.team === t && x.phase === ph && (ph === "tie" || x.q_index === i));
+function awayNote(t) {
+  if (game.phase !== "quiz" && game.phase !== "tie") return "";
+  const now = aways.find(x => x.team === t && x.ongoing);
+  if (now) return `<div class="away now">📵 Borta från sidan nu (${fmtS(now.secs)})</div>`;
+  const l = awayAt(t, game.i, game.phase); if (!l.length) return "";
+  return `<div class="away">📵 Lämnade sidan ${l.length > 1 ? l.length + " gånger, " : ""}${fmtS(l.reduce((s, x) => s + x.secs, 0))}</div>`;
+}
+const teamList = () => TEAMS.map(t => `<div class="trow"><span><span class="dot ${rows[t] ? "on" : ""}"></span>${esc(t)}${awayNote(t)}</span><span class="mute">${answeredCount(t)}/${Q.length}</span></div>`).join("");
 const musNo = i => Q.slice(0, i + 1).filter(x => x.t === "mus").length;
 function drawQR(size) {
   const el = $("qr"); if (!el) return;
@@ -194,6 +210,10 @@ function renderPin(msg) {
   $("pinok").onclick = go; $("pinin").onkeydown = e => { if (e.key === "Enter") go(); }; $("pinin").focus();
 }
 
+function awaySummary() {
+  const rowsA = TEAMS.map(t => { const l = aways.filter(x => x.team === t); return {t, n: l.length, s: l.reduce((a, x) => a + x.secs, 0)}; });
+  return `<div class="panel"><p style="margin:0 0 6px;font-weight:800">📵 Lämnade sidan</p>${rowsA.map(r => `<div class="trow"><span>${esc(r.t)}</span><span class="${r.n ? "" : "mute"}">${r.n ? r.n + " ggr · " + fmtS(r.s) : "–"}</span></div>`).join("")}</div>`;
+}
 function render() {
   draw();
   const m = $("menu"); if (m) m.onclick = () => { clearInterval(timer); setGame({phase: "lobby", i: 0}); };
@@ -211,7 +231,7 @@ function draw() {
     $("go").onclick = () => { setGame({phase: "quiz", i: 0}); startTimer(); };
     $("rv").onclick = () => setGame({phase: "review", i: 0});
     $("rs").onclick = async () => { const b = $("rs"); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Säker? Klicka igen"; return; }
-      try { await QuizAPI.hostReset(Z.id, pin); rows = {}; ovr = {}; store.set("quiz-ovr-" + Z.id, ovr); game = {i: 0, phase: "lobby"}; render(); } catch (e) {} };
+      try { await QuizAPI.hostReset(Z.id, pin); rows = {}; aways = []; ovr = {}; store.set("quiz-ovr-" + Z.id, ovr); game = {i: 0, phase: "lobby"}; render(); } catch (e) {} };
     return;
   }
   if (g.phase === "quiz") {
@@ -241,7 +261,7 @@ function draw() {
     const trs = TEAMS.map(t => {
       const p = pts(g.i, t), a = autoPts(g.i, ans(t, g.i)), isO = ovr[g.i + "|" + t] !== undefined;
       const btns = Array.from({length: MAXP(q) + 1}, (_, n) => `<button data-t="${esc(t)}" data-p="${n}" class="${p === n ? "on" : ""}">${n} p</button>`).join("");
-      return `<tr><td style="font-weight:800;white-space:nowrap">${esc(t)}</td><td data-ans="${esc(t)}"></td><td><div class="grade">${btns}</div>${isO ? `<span class="auto">ändrad (auto: ${a} p)</span>` : ""}</td></tr>`;
+      return `<tr><td style="font-weight:800;white-space:nowrap">${esc(t)}</td><td><span data-ans="${esc(t)}"></span>${(l => l.length ? `<span class="flag">📵 Lämnade sidan under frågan (${fmtS(l.reduce((s, x) => s + x.secs, 0))})</span>` : "")(awayAt(t, g.i, "quiz"))}</td><td><div class="grade">${btns}</div>${isO ? `<span class="auto">ändrad (auto: ${a} p)</span>` : ""}</td></tr>`;
     }).join("");
     const opts = q.t === "mc" ? `<div class="opts" style="margin-bottom:18px">${q.o.map((o, k) => `<div class="opt ${k === KEY[g.i].a ? "right" : ""}" style="font-size:clamp(18px,1.8vw,26px);padding:10px 16px"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`
       : `<p style="font-size:clamp(26px,3vw,44px);margin:6px 0 18px">Rätt svar: <span class="ok">${esc(correct(g.i))}</span></p>`;
@@ -252,8 +272,8 @@ function draw() {
       ${KEY[g.i].f ? `<p class="fact">💡 ${esc(KEY[g.i].f)}</p>` : ""}
       <div class="scroll"><table><thead><tr><th>Lag</th><th>Svar</th><th>Poäng</th></tr></thead><tbody>${trs}</tbody></table></div>
       <p class="mute" style="font-size:15px">Poängen sätts automatiskt. Klicka för att ändra om bedömningen blev fel.</p>${conn}</div>
-      <div class="side"><div class="panel"><p style="margin:0 0 6px;font-weight:800">Ställning</p>${ranking().map(r => `<div class="trow"><span>${esc(r.t)}</span><b>${r.s} p</b></div>`).join("")}</div></div></div>`;
-    app.querySelectorAll("td[data-ans]").forEach(td => td.textContent = shown(g.i, ans(td.dataset.ans, g.i)));
+      <div class="side"><div class="panel"><p style="margin:0 0 6px;font-weight:800">Ställning</p>${ranking().map(r => `<div class="trow"><span>${esc(r.t)}</span><b>${r.s} p</b></div>`).join("")}</div>${awaySummary()}</div></div>`;
+    app.querySelectorAll("[data-ans]").forEach(td => td.textContent = shown(g.i, ans(td.dataset.ans, g.i)));
     app.querySelectorAll(".grade button").forEach(b => b.onclick = () => {
       const k = g.i + "|" + b.dataset.t, p = +b.dataset.p;
       if (p === autoPts(g.i, ans(b.dataset.t, g.i))) delete ovr[k]; else ovr[k] = p;
