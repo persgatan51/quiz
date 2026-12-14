@@ -47,6 +47,7 @@
 .away{font-size:14px;color:#ffb4a8;font-weight:600;margin:2px 0 0 20px}
 .away.now{color:#fff;background:var(--red);border-radius:6px;padding:1px 6px;display:inline-block;animation:blink 1.2s ease-in-out infinite}
 @keyframes blink{50%{opacity:.55}}
+.rel{font-size:12px;padding:2px 8px;min-height:0;margin-left:8px;vertical-align:middle}
 .flag{display:block;font-size:14px;color:#ffb4a8;font-weight:600;margin-top:2px}
 @media(max-width:900px){.tv,.lobby{grid-template-columns:minmax(0,1fr)}.timer{width:130px;height:130px}.timer span{font-size:40px}}
 </style>
@@ -54,7 +55,7 @@
 <body>
 <div id="app" class="wrap"><p class="mute">Laddar…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="../shared/api.js?v=1797300000"></script>
+<script src="../shared/api.js?v=1797400000"></script>
 <script src="questions.js?v=1797227538"></script>
 <script>
 {
@@ -106,6 +107,7 @@ let rows = {};            // team -> {answers, tie}
 let ovr = store.get("quiz-ovr-" + Z.id, {});   // "q|team" -> points
 let online = false, timer = null, left = SECS;
 let aways = [];           // {team, q_index, phase, secs, ongoing}
+let claims = {};          // team -> true om en telefon har låst laget
 
 // ---- Fuzzy-rättning ----
 const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g, " ").trim();
@@ -160,7 +162,8 @@ async function pull() {
     const r = await QuizAPI.hostAnswers(Z.id, pin); const m = {};
     (r || []).forEach(x => { m[x.team] = {answers: x.answers || {}, tie: x.tie || ""}; });
     let aw = aways; try { aw = ((await QuizAPI.hostAway(Z.id, pin)) || []).filter(x => x.ongoing ? x.secs >= 2 : x.secs >= 2); } catch (e) {}
-    const changed = JSON.stringify(m) !== JSON.stringify(rows) || JSON.stringify(aw) !== JSON.stringify(aways); rows = m; aways = aw;
+    let cl = claims; try { cl = {}; ((await QuizAPI.claims(Z.id)) || []).forEach(x => cl[x.team] = true); } catch (e) { cl = claims; }
+    const changed = JSON.stringify(m) !== JSON.stringify(rows) || JSON.stringify(aw) !== JSON.stringify(aways) || JSON.stringify(cl) !== JSON.stringify(claims); rows = m; aways = aw; claims = cl;
     const was = online; online = true;
     if (!was) render(); else if (changed) softRender();
   } catch (e) { if (online) { online = false; render(); } }
@@ -188,7 +191,15 @@ function awayNote(t) {
   const l = awayAt(t, game.i, game.phase); if (!l.length) return "";
   return `<div class="away">📵 Lämnade sidan ${l.length > 1 ? l.length + " gånger, " : ""}${fmtS(l.reduce((s, x) => s + x.secs, 0))}</div>`;
 }
-const teamList = () => TEAMS.map(t => `<div class="trow"><span><span class="dot ${rows[t] ? "on" : ""}"></span>${esc(t)}${awayNote(t)}</span><span class="mute">${answeredCount(t)}/${Q.length}</span></div>`).join("");
+const teamList = () => TEAMS.map(t => `<div class="trow"><span><span class="dot ${claims[t] || rows[t] ? "on" : ""}" title="${claims[t] ? "Låst till en telefon" : "Ingen telefon ännu"}"></span>${esc(t)}${claims[t] ? `<button class="rel" data-rel="${esc(t)}" title="Släpp laget så att det kan väljas på en annan telefon">Släpp</button>` : ""}${awayNote(t)}</span><span class="mute">${answeredCount(t)}/${Q.length}</span></div>`).join("");
+// Släpp ett lag från telefonen (om någon valt fel lag eller bytt telefon). Svaren ligger kvar.
+app.addEventListener("click", async e => {
+  const b = e.target.closest("[data-rel]"); if (!b) return;
+  if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Säker?"; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ""; b.textContent = "Släpp"; } }, 4000); return; }
+  b.disabled = true; b.textContent = "Släpper…";
+  try { await QuizAPI.hostRelease(Z.id, pin, b.dataset.rel); delete claims[b.dataset.rel]; } catch (e) {}
+  softRender();
+});
 const musNo = i => Q.slice(0, i + 1).filter(x => x.t === "mus").length;
 function drawQR(size) {
   const el = $("qr"); if (!el) return;
@@ -231,7 +242,7 @@ function draw() {
     $("go").onclick = () => { setGame({phase: "quiz", i: 0}); startTimer(); };
     $("rv").onclick = () => setGame({phase: "review", i: 0});
     $("rs").onclick = async () => { const b = $("rs"); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Säker? Klicka igen"; return; }
-      try { await QuizAPI.hostReset(Z.id, pin); rows = {}; aways = []; ovr = {}; store.set("quiz-ovr-" + Z.id, ovr); game = {i: 0, phase: "lobby"}; render(); } catch (e) {} };
+      try { await QuizAPI.hostReset(Z.id, pin); rows = {}; aways = []; claims = {}; ovr = {}; store.set("quiz-ovr-" + Z.id, ovr); game = {i: 0, phase: "lobby"}; render(); } catch (e) {} };
     return;
   }
   if (g.phase === "quiz") {

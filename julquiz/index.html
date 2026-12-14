@@ -24,11 +24,14 @@
 .sticky{position:sticky;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 10px;background:var(--bg);z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .saved{font-size:14px;white-space:nowrap}
 .two{display:grid;gap:8px}
+.pick button:disabled{background:var(--bg2);opacity:.55}
+.pick button small{display:block;font-size:13px;font-weight:600}
+.confirm{margin-top:20px;display:grid;gap:10px}
 </style>
 </head>
 <body>
 <div id="app" class="wrap"><p class="mute">Laddar…</p></div>
-<script src="../shared/api.js?v=1797300000"></script>
+<script src="../shared/api.js?v=1797400000"></script>
 <script src="questions.js?v=1797227538"></script>
 <script>
 {
@@ -40,20 +43,47 @@ let team = null; try { team = localStorage.getItem(KEY); } catch (e) {}
 if (team && !Z.teams.includes(team)) team = null;
 let mine = { answers: {}, tie: "" }, state = { current_index: 0, phase: "lobby", round: null };
 let saveT = null, saving = false, dirty = false, rendered = false;
+// Varje telefon får ett eget id. Laget låses till telefonen; bara quizledaren kan släppa det (på tv:n).
+const DEV_KEY = "quiz-device";
+let device = null; try { device = localStorage.getItem(DEV_KEY); } catch (e) {}
+if (!device) { device = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); try { localStorage.setItem(DEV_KEY, device); } catch (e) {} }
+let taken = {}, legacy = false;   // taken: lag -> true om en annan telefon har det
+async function loadClaims() {
+  try { const r = await QuizAPI.claims(Z.id, device); const m = {}; (r || []).forEach(x => m[x.team] = x.mine ? "mine" : "other"); return m; }
+  catch (e) { if (String(e).includes("404")) legacy = true; return null; }
+}
 
 const locked = () => ["review", "final"].includes(state.phase);
 function status(t) { const s = document.getElementById("saved"); if (s) s.textContent = t; }
 
-function renderPick() {
-  rendered = false;
+let pickMsg = "";
+async function renderPick(msg) {
+  rendered = false; team = null; if (msg !== undefined) pickMsg = msg;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  const c = await loadClaims(); if (c) taken = c;
+  if (team) return;
   app.innerHTML = `<div class="team"><span class="chip">${esc(Z.title)}</span><h1 style="font-size:40px;margin:16px 0 6px">Vilket lag är ni?</h1>
     <p class="mute">En telefon per lag. Frågorna visas på tv:n, en i taget – här svarar ni på den fråga som visas just nu. Svaren sparas direkt.</p>
-    <div class="pick">${Z.teams.map(n => `<button data-t="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>`;
-  app.querySelectorAll(".pick button").forEach(b => b.onclick = () => choose(b.dataset.t));
+    ${pickMsg ? `<div class="note">${esc(pickMsg)}</div>` : ""}
+    <div class="pick">${Z.teams.map(n => taken[n] === "other" ? `<button disabled>${esc(n)}<small>Upptaget</small></button>` : `<button data-t="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>`;
+  app.querySelectorAll(".pick button[data-t]").forEach(b => b.onclick = () => confirmPick(b.dataset.t));
 }
-async function choose(t) {
+function confirmPick(t) {
+  app.innerHTML = `<div class="team"><span class="chip">${esc(Z.title)}</span><h1 style="font-size:40px;margin:16px 0 6px">${esc(t)}?</h1>
+    <p class="mute">Laget låses till den här telefonen och kan inte bytas härifrån. Har ni valt fel får quizledaren släppa laget på tv:n.</p>
+    <div class="confirm"><button class="pri" id="yes">Ja, vi är ${esc(t)}</button><button id="no">Tillbaka</button></div></div>`;
+  document.getElementById("yes").onclick = () => choose(t, true);
+  document.getElementById("no").onclick = () => renderPick();
+}
+async function choose(t, fresh) {
+  app.innerHTML = `<div class="team"><p class="mute">${fresh ? "Låser laget…" : "Hämtar era svar…"}</p></div>`;
+  if (!legacy) {
+    let r = null;
+    try { r = await QuizAPI.claim(Z.id, t, device); } catch (e) { if (String(e).includes("404")) legacy = true; else if (fresh) return renderPick("Ingen kontakt med servern. Försök igen."); }
+    if (r === "taken") return renderPick(fresh ? `${t} har redan valts på en annan telefon. Välj ett annat lag, eller be quizledaren släppa det om det blivit fel.` : `${t} används nu på en annan telefon. Fråga quizledaren om det blivit fel.`);
+    if (r && r !== "ok") return renderPick("Något gick fel. Försök igen.");
+  }
   team = t; try { localStorage.setItem(KEY, t); } catch (e) {}
-  app.innerHTML = `<div class="team"><p class="mute">Hämtar era svar…</p></div>`;
   try { const r = await QuizAPI.teamAnswers(Z.id, t); mine = r ? { answers: r.answers || {}, tie: r.tie || "" } : { answers: {}, tie: "" }; }
   catch (e) { mine = { answers: {}, tie: "" }; }
   renderTeam();
@@ -71,8 +101,7 @@ function renderTeam() {
   app.innerHTML = `<div class="team"><div class="sticky"><b style="font-size:20px">${esc(team)}</b><span class="saved mute" id="saved">Redo</span></div>
     <div id="lockmsg"></div><div id="waitmsg"></div>
     ${Q.map(card).join("")}
-    <div class="qc" id="qctie"><h3>Utslagsfråga</h3><input id="tie" inputmode="numeric" placeholder="Svara med en siffra" autocomplete="off"></div>
-    <button id="sw" style="margin:24px 0 40px">Byt lag</button></div>`;
+    <div class="qc" id="qctie"><h3>Utslagsfråga</h3><input id="tie" inputmode="numeric" placeholder="Svara med en siffra" autocomplete="off"></div></div>`;
   app.querySelectorAll("input[data-q]").forEach(el => {
     const i = el.dataset.q, f = el.dataset.f, v = mine.answers[i];
     el.value = f ? ((v && typeof v === "object" ? v[f] : "") || "") : (typeof v === "string" ? v : "");
@@ -89,7 +118,6 @@ function renderTeam() {
     b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
     queue();
   });
-  document.getElementById("sw").onclick = () => { team = null; mine = { answers: {}, tie: "" }; try { localStorage.removeItem(KEY); } catch (e) {} renderPick(); };
   applyState(true);
 }
 function applyState(scroll) {
@@ -106,14 +134,21 @@ function applyState(scroll) {
 }
 function wipe() {
   clearTimeout(saveT); dirty = false; mine = { answers: {}, tie: "" };
-  if (team) { renderTeam(); status("Quizet har nollställts"); }
+  if (team) { const t = team; rendered = false; choose(t).then(() => status("Quizet har nollställts")); }
+}
+function kicked() {
+  clearTimeout(saveT); dirty = false; mine = { answers: {}, tie: "" };
+  renderPick("Quizledaren har släppt laget från den här telefonen. Välj lag igen.");
 }
 function queue() { dirty = true; status("Sparar…"); clearTimeout(saveT); saveT = setTimeout(save, 600); }
 async function save() {
   if (saving) { saveT = setTimeout(save, 400); return; }
   saving = true; dirty = false;
   try {
-    const r = await QuizAPI.submit(Z.id, team, mine.answers, String(mine.tie || ""), state.round);
+    let r;
+    try { r = await QuizAPI.submit(Z.id, team, mine.answers, String(mine.tie || ""), state.round, legacy ? null : device); }
+    catch (e) { if (legacy || !String(e).includes("404")) throw e; legacy = true; r = await QuizAPI.submit(Z.id, team, mine.answers, String(mine.tie || ""), state.round, null); }
+    if (r === "not_yours") { saving = false; return kicked(); }
     if (r === "ok") status(dirty ? "Sparar…" : "Sparat ✓");
     else if (r === "locked") { status("Låst"); state.phase = "review"; applyState(false); }
     else if (r === "reset") { wipe(); }
@@ -130,6 +165,12 @@ async function poll() {
       if (wasReset) wipe(); else if (moved) applyState(true);
     }
   } catch (e) {}
+  // Har quizledaren släppt laget? Eller har ett lag blivit upptaget medan vi står på valsidan?
+  if (!legacy && (team && rendered || !team)) {
+    const c = await loadClaims();
+    if (c && team && rendered && c[team] !== "mine" && !saving) kicked();
+    else if (c && !team && document.querySelector(".pick") && JSON.stringify(c) !== JSON.stringify(taken)) renderPick();
+  }
   setTimeout(poll, 2000);
 }
 // ---- Fuskvakt: registrerar när laget lämnar sidan under en fråga ----
