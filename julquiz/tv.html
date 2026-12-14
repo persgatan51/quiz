@@ -233,7 +233,7 @@ function draw() {
   const g = game, q = Q[g.i];
   const conn = online ? "" : `<p class="conn no">Ingen kontakt med servern just nu – försöker igen.</p>`;
   if (g.phase === "lobby") {
-    app.innerHTML = `<div class="lobby"><div><span class="chip">Julbord 2026</span><h1 style="margin:18px 0">Stora<br>julquizet</h1>
+    app.innerHTML = `<div class="lobby"><div><a href="../" style="display:inline-block;margin-bottom:14px;color:var(--mute)">← Alla quiz</a><br><span class="chip">Julbord 2026</span><h1 style="margin:18px 0">Stora<br>julquizet</h1>
       <p style="font-size:22px;max-width:32ch">${Q.length} frågor om Helsingborg, julfilmer, musik och allmänbildning. Fem lag, en telefon per lag.</p>
       <div class="nav" style="margin-top:24px"><button class="pri" id="go">Starta quizet</button><button id="rv">Rättning</button><button id="rs">Nollställ svar</button></div>${conn}</div>
       <div class="panel" style="text-align:center"><p style="margin:0 0 12px;font-weight:800;font-size:22px">Skanna och välj ert lag</p><div id="qr"></div>

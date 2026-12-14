@@ -3,17 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Quiz</title>
+<meta name="robots" content="noindex">
+<title>Mina quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/quiz.css?v=1797188274">
-<style>.list{display:grid;gap:12px;max-width:560px;margin-top:24px}.list a{display:block;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px 18px;color:var(--ink);text-decoration:none}.list a:hover{border-color:var(--gold)}</style>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;max-width:1100px}
+.card{display:flex;flex-direction:column;gap:10px;text-align:left;background:var(--bg2);border:2px solid var(--line);border-radius:18px;padding:20px;color:var(--ink);min-height:200px}
+.card:hover{border-color:var(--gold);filter:none}
+.card .em{font-size:48px;line-height:1;font-family:system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.card h2{font-size:26px}
+.card .meta{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;font-size:15px}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--card);font-weight:600}
+.tag.live{background:var(--gold);color:#1c1300;font-weight:800}
+.add{border-style:dashed;justify-content:center;align-items:center;text-align:center;color:var(--mute);cursor:default}
+.add:hover{border-color:var(--line)}
+.detail{max-width:760px}
+.detail h1{font-size:clamp(40px,6vw,80px);margin:14px 0}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}
+.btns a{text-decoration:none}
+.btns button{font-size:20px;padding:14px 24px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+a{color:var(--gold)}
+</style>
 </head>
 <body>
-<div class="wrap">
-  <h1 style="font-size:clamp(40px,7vw,72px)">Quiz</h1>
-  <div class="list">
-    <a href="julquiz/"><b style="font-size:20px">Stora julquizet 2026</b><br><span class="mute">Svarssidan för lagen · <span style="text-decoration:underline">tv-läget finns på julquiz/tv.html</span></span></a>
-  </div>
-</div>
+<div id="app" class="wrap"><p class="mute">Laddar…</p></div>
+<script src="shared/api.js?v=1797188274"></script>
+<script src="quizzes.js?v=1797188274"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const app = $("app");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const info = {};   // folder -> {quiz (från questions.js), state (från Supabase)}
+const PHASE = {lobby: "Väntar på start", quiz: "Pågår", tie: "Utslagsfråga", review: "Rättning", final: "Resultat visas"};
+
+// Läs in varje quiz egna questions.js (sätter window.QUIZ) ett i taget.
+function loadQuiz(folder) {
+  return new Promise((res) => {
+    delete window.QUIZ;
+    const s = document.createElement("script");
+    s.src = `${folder}/questions.js?v=${Date.now() >> 16}`;
+    s.onload = () => { const q = window.QUIZ; delete window.QUIZ; res(q || null); };
+    s.onerror = () => res(null);
+    document.head.appendChild(s);
+  });
+}
+
+function fmtDate(d) {
+  if (!d) return "";
+  try { return new Date(d + "T12:00:00").toLocaleDateString("sv-SE", {weekday: "short", day: "numeric", month: "short", year: "numeric"}); } catch (e) { return d; }
+}
+function status(st) {
+  if (!st) return "";
+  const p = PHASE[st.phase] || st.phase;
+  return st.phase && st.phase !== "lobby" ? `<span class="tag live">${esc(p)}</span>` : `<span class="tag">${esc(p)}</span>`;
+}
+
+function menu() {
+  document.title = "Mina quiz";
+  const cards = QUIZZES.map((z) => {
+    const i = info[z.folder] || {}, q = i.quiz;
+    return `<button class="card" data-f="${esc(z.folder)}"><span class="em">${esc(z.emoji || "❓")}</span><h2>${esc(z.title)}</h2>
+      <span class="mute">${esc(z.about || "")}</span>
+      <span class="meta">${z.date ? `<span class="tag">${esc(fmtDate(z.date))}</span>` : ""}${q ? `<span class="tag">${q.questions.length} frågor</span>` : ""}${status(i.state)}</span></button>`;
+  }).join("");
+  app.innerHTML = `<div class="top"><h1 style="font-size:clamp(40px,7vw,72px)">Mina quiz</h1></div>
+    <div class="grid">${cards}<div class="card add"><span class="em">➕</span><b>Nytt quiz</b><span style="font-size:15px">Be Claude bygga nästa, så dyker det upp här.</span></div></div>`;
+  app.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { location.hash = b.dataset.f; });
+}
+
+function detail(z) {
+  const i = info[z.folder] || {}, q = i.quiz, st = i.state;
+  document.title = z.title;
+  const started = st && st.phase && st.phase !== "lobby";
+  const cats = q && q.cats ? Object.values(q.cats).map((c) => `<span class="tag">${esc(c)}</span>`).join("") : "";
+  app.innerHTML = `<div class="detail"><a href="#" id="back">← Alla quiz</a>
+    <div style="margin-top:20px"><span style="font-size:64px;font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif">${esc(z.emoji || "❓")}</span></div>
+    <h1>${esc(z.title)}</h1>
+    <p style="font-size:20px">${esc(z.about || "")}</p>
+    ${cats ? `<div class="cats">${cats}</div>` : ""}
+    <div class="btns">
+      <a href="${esc(z.folder)}/tv.html"><button class="pri">${started ? "Fortsätt quizet" : "Starta quizet"} på tv:n</button></a>
+      <a href="${esc(z.folder)}/" target="_blank" rel="noopener"><button>Öppna svarssidan</button></a>
+    </div>
+    <div class="panel"><dl>
+      ${z.date ? `<dt>Datum</dt><dd>${esc(fmtDate(z.date))}</dd>` : ""}
+      ${q ? `<dt>Frågor</dt><dd>${q.questions.length}${q.tie || q.tiebreak ? " + utslagsfråga" : ""}</dd>` : ""}
+      ${q && q.teams ? `<dt>Lag</dt><dd>${q.teams.map(esc).join(", ")}</dd>` : ""}
+      ${st ? `<dt>Status</dt><dd>${esc(PHASE[st.phase] || st.phase)}${st.phase === "quiz" ? ` (fråga ${st.current_index + 1})` : ""}</dd>` : ""}
+      <dt>Svarssida</dt><dd><a href="${esc(z.folder)}/" target="_blank" rel="noopener">${esc(location.host + location.pathname.replace(/[^/]*$/, ""))}${esc(z.folder)}/</a></dd>
+    </dl></div>
+    <p class="mute" style="font-size:15px">Tv-läget frågar efter quizets PIN-kod. QR-koden för lagen visas i tv-lägets startvy.</p></div>`;
+  $("back").onclick = (e) => { e.preventDefault(); location.hash = ""; };
+}
+
+function route() {
+  const f = decodeURIComponent(location.hash.slice(1));
+  const z = QUIZZES.find((x) => x.folder === f);
+  z ? detail(z) : menu();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+(async () => {
+  route();
+  for (const z of QUIZZES) {
+    const quiz = await loadQuiz(z.folder);
+    info[z.folder] = {quiz};
+    if (quiz && quiz.id) { try { info[z.folder].state = await QuizAPI.state(quiz.id); } catch (e) {} }
+  }
+  route();
+})();
+</script>
 </body>
 </html>

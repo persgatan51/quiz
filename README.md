@@ -4,6 +4,8 @@ Quiz för jobbet, publicerade med GitHub Pages och med svar i Supabase.
 
 ## Struktur
 
+- `index.html` – huvudmenyn med alla quiz. Klicka på ett quiz för att starta tv-läget eller öppna svarssidan.
+- `quizzes.js` – listan över quiz som visas i menyn.
 - `shared/` – gemensam stil (`quiz.css`) och koppling till Supabase (`api.js`).
 - `julquiz/` – Stora julquizet 2026.
   - `index.html` – svarssidan som lagen öppnar via QR-koden.
@@ -21,4 +23,4 @@ All åtkomst går via funktionerna `quiz_state`, `quiz_submit`, `quiz_team_answe
 1. Kopiera mappen `julquiz/` till en ny mapp och byt frågor, lag och facit.
 2. Ge quizet ett nytt `id` i `questions.js`.
 3. Lägg till en rad i Supabase: `insert into quiz_games(quiz, host_pin) values ('<id>', '<pin>');`
-4. Länka det nya quizet från `index.html`.
+4. Lägg till quizet i `quizzes.js` så syns det i huvudmenyn.
