@@ -195,6 +195,10 @@ function renderPin(msg) {
 }
 
 function render() {
+  draw();
+  const m = $("menu"); if (m) m.onclick = () => { clearInterval(timer); setGame({phase: "lobby", i: 0}); };
+}
+function draw() {
   const g = game, q = Q[g.i];
   const conn = online ? "" : `<p class="conn no">Ingen kontakt med servern just nu – försöker igen.</p>`;
   if (g.phase === "lobby") {
@@ -213,7 +217,7 @@ function render() {
   if (g.phase === "quiz") {
     const body = q.t === "mc" ? `<div class="opts">${q.o.map((o, k) => `<div class="opt"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>` : `<div class="emoji">${q.e || "🎵"}</div>`;
     app.innerHTML = `<div class="bar"><span class="chip">${esc(Z.cats[q.c])}</span><div class="nav">
-      <button id="prev">Förra</button><button id="rst">Starta om tiden</button><button class="pri" id="next">${g.i < Q.length - 1 ? "Nästa fråga" : "Till utslagsfrågan"}</button></div></div>
+      <button id="menu">Till menyn</button><button id="prev">Förra</button><button id="rst">Starta om tiden</button><button class="pri" id="next">${g.i < Q.length - 1 ? "Nästa fråga" : "Till utslagsfrågan"}</button></div></div>
       <div class="tv"><div><div class="big qnum">Fråga ${g.i + 1} av ${Q.length}</div><h2 class="qtext">${esc(q.q)}</h2>${body}
       ${q.t === "mus" ? `<p class="mute" style="font-size:20px">Spela låt ${musNo(g.i)} i spellistan i cirka 15 sekunder. 1 poäng för rätt årtal, 1 för vem som framförde originalet.</p>` : ""}${conn}</div>
       <div class="side">${ring()}<div class="panel"><p style="margin:0 0 6px;font-weight:800">Har svarat</p><div id="teams">${teamList()}</div></div>
@@ -225,7 +229,7 @@ function render() {
     return;
   }
   if (g.phase === "tie") {
-    app.innerHTML = `<div class="bar"><span class="chip">Utslagsfråga</span><div class="nav"><button id="prev">Förra</button><button class="pri" id="next">Lås svaren och rätta</button></div></div>
+    app.innerHTML = `<div class="bar"><span class="chip">Utslagsfråga</span><div class="nav"><button id="menu">Till menyn</button><button id="prev">Förra</button><button class="pri" id="next">Lås svaren och rätta</button></div></div>
       <div class="tv"><div><div class="big qnum">Närmast vinner vid lika poäng</div><h2 class="qtext">${esc(Z.tie.q)}</h2><p class="mute" style="font-size:22px">Svara med en siffra.</p>${conn}</div>
       <div class="side">${ring()}<div class="panel"><div id="teams">${teamList()}</div></div></div></div>`;
     drawTimer();
@@ -242,7 +246,7 @@ function render() {
     const opts = q.t === "mc" ? `<div class="opts" style="margin-bottom:18px">${q.o.map((o, k) => `<div class="opt ${k === KEY[g.i].a ? "right" : ""}" style="font-size:clamp(18px,1.8vw,26px);padding:10px 16px"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`
       : `<p style="font-size:clamp(26px,3vw,44px);margin:6px 0 18px">Rätt svar: <span class="ok">${esc(correct(g.i))}</span></p>`;
     app.innerHTML = `<div class="bar"><span class="chip">Rättning · fråga ${g.i + 1} av ${Q.length}</span><div class="nav">
-      <button id="prev">Förra</button><button class="pri" id="next">${g.i < Q.length - 1 ? "Nästa" : "Visa resultatet"}</button></div></div>
+      <button id="menu">Till menyn</button><button id="prev">Förra</button><button class="pri" id="next">${g.i < Q.length - 1 ? "Nästa" : "Visa resultatet"}</button></div></div>
       <div class="tv review"><div><h2 class="qtext" style="font-size:clamp(26px,2.8vw,44px);margin-bottom:12px">${esc(q.q)}</h2>
       ${q.e ? `<div class="emoji" style="font-size:72px;margin:0 0 10px">${q.e}</div>` : ""}${opts}
       ${KEY[g.i].f ? `<p class="fact">💡 ${esc(KEY[g.i].f)}</p>` : ""}
