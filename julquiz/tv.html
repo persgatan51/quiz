@@ -42,6 +42,13 @@
 .brow.first .fill{background:var(--gold);color:#1c1300}
 .scroll{overflow-x:auto}
 .pin{max-width:420px;margin:12vh auto;text-align:center}
+.plus{color:var(--gold);font-weight:800;font-size:.9em}
+.brow.hid .fill{background:var(--card);color:var(--mute)}
+.brow.in{animation:pop .5s ease-out}
+.brow.first.in .fill{box-shadow:0 0 24px rgba(246,196,69,.6)}
+.win{animation:pop .7s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.brow.in,.win{animation:none}}
 .fact{font-size:clamp(18px,1.7vw,26px);line-height:1.4;background:var(--bg2);border-left:4px solid var(--gold);border-radius:10px;padding:12px 16px;margin:0 0 18px;max-width:60ch}
 .conn{font-size:14px}
 .away{font-size:14px;color:#ffb4a8;font-weight:600;margin:2px 0 0 20px}
@@ -141,9 +148,10 @@ function autoPts(i, v) {
 }
 const ans = (t, i) => ((rows[t] || {}).answers || {})[i];
 function pts(i, t) { const o = ovr[i + "|" + t]; return o !== undefined ? o : autoPts(i, ans(t, i)); }
-const score = t => Q.reduce((s, q, i) => s + pts(i, t), 0);
+const score = (t, upto = Q.length - 1) => Q.reduce((s, q, i) => i <= upto ? s + pts(i, t) : s, 0);
 function tieDist(t) { const v = parseFloat(String((rows[t] || {}).tie || "").replace(/\s/g,"").replace(",",".")); return isNaN(v) ? Infinity : Math.abs(v - TIE.a); }
-const ranking = () => TEAMS.map(t => ({t, s: score(t), d: tieDist(t)})).sort((a, b) => b.s - a.s || a.d - b.d);
+const ranking = (upto) => TEAMS.map(t => ({t, s: score(t, upto), d: tieDist(t)})).sort((a, b) => b.s - a.s || a.d - b.d);
+let revealed = 0;
 const answeredCount = t => Object.values(((rows[t] || {}).answers) || {}).filter(v => typeof v === "object" ? (v.s || v.a) : String(v).trim() !== "").length;
 function shown(i, v) {
   const q = Q[i];
@@ -283,7 +291,7 @@ function draw() {
       ${KEY[g.i].f ? `<p class="fact">💡 ${esc(KEY[g.i].f)}</p>` : ""}
       <div class="scroll"><table><thead><tr><th>Lag</th><th>Svar</th><th>Poäng</th></tr></thead><tbody>${trs}</tbody></table></div>
       <p class="mute" style="font-size:15px">Poängen sätts automatiskt. Klicka för att ändra om bedömningen blev fel.</p>${conn}</div>
-      <div class="side"><div class="panel"><p style="margin:0 0 6px;font-weight:800">Ställning</p>${ranking().map(r => `<div class="trow"><span>${esc(r.t)}</span><b>${r.s} p</b></div>`).join("")}</div>${awaySummary()}</div></div>`;
+      <div class="side"><div class="panel"><p style="margin:0 0 6px;font-weight:800">Ställning efter fråga ${g.i + 1}</p>${ranking(g.i).map(r => { const add = pts(g.i, r.t); return `<div class="trow"><span>${esc(r.t)}</span><span>${add ? `<span class="plus">+${add}</span> ` : ""}<b>${r.s} p</b></span></div>`; }).join("")}</div>${awaySummary()}</div></div>`;
     app.querySelectorAll("[data-ans]").forEach(td => td.textContent = shown(g.i, ans(td.dataset.ans, g.i)));
     app.querySelectorAll(".grade button").forEach(b => b.onclick = () => {
       const k = g.i + "|" + b.dataset.t, p = +b.dataset.p;
@@ -291,18 +299,23 @@ function draw() {
       store.set("quiz-ovr-" + Z.id, ovr); render();
     });
     $("prev").onclick = () => { if (g.i > 0) setGame({i: g.i - 1}); else setGame({phase: "tie"}); };
-    $("next").onclick = () => { if (g.i < Q.length - 1) setGame({i: g.i + 1}); else setGame({phase: "final"}); };
+    $("next").onclick = () => { if (g.i < Q.length - 1) setGame({i: g.i + 1}); else { revealed = 0; setGame({phase: "final"}); } };
     return;
   }
   if (g.phase === "final") {
-    const r = ranking(), top = Math.max(1, r[0].s), tied = r.length > 1 && r[0].s === r[1].s;
-    app.innerHTML = `<div class="bar"><span class="chip">Resultat</span><div class="nav"><button id="back">Tillbaka till rättningen</button><button id="home">Startsidan</button></div></div>
-      <h1 style="font-size:clamp(40px,6vw,88px);margin-bottom:8px">${esc(r[0].t)} vinner!</h1>
-      <p class="mute" style="font-size:20px;margin:0 0 28px">${tied ? `Lika poäng – utslagsfrågan avgjorde. Rätt svar: ${TIE.show}.` : `Max var ${MAX} poäng. Utslagsfrågan: ${TIE.show}.`}</p>
-      <p class="fact">💡 ${esc(TIE.f)}</p>
-      <div class="board">${r.map((x, k) => `<div class="brow ${k ? "" : "first"}"><span class="big">${k + 1}.</span><div class="fill" style="width:${Math.max(28, x.s / top * 100)}%">${esc(x.t)}</div><b>${x.s} p</b></div>`).join("")}</div>
+    const r = ranking(), top = Math.max(1, r[0].s), n = r.length, tied = n > 1 && r[0].s === r[1].s;
+    const done = revealed >= n;
+    const left = n - revealed;
+    const nextLabel = left === 1 ? "Kora vinnaren!" : left === 2 ? "Visa tvåan" : `Visa plats ${left}`;
+    app.innerHTML = `<div class="bar"><span class="chip">Resultat</span><div class="nav"><button id="back">Tillbaka till rättningen</button><button id="home">Startsidan</button>${done ? "" : `<button class="pri" id="rev">${nextLabel}</button>`}</div></div>
+      ${done ? `<h1 class="win" style="font-size:clamp(44px,7vw,104px);margin-bottom:8px">🏆 ${esc(r[0].t)} vinner!</h1>
+      <p class="mute" style="font-size:20px;margin:0 0 20px">${tied ? `Lika poäng – utslagsfrågan avgjorde. Rätt svar: ${TIE.show}.` : `Max var ${MAX} poäng. Utslagsfrågan: ${TIE.show}.`}</p>
+      <p class="fact">💡 ${esc(TIE.f)}</p>`
+      : `<h1 style="font-size:clamp(40px,6vw,88px);margin-bottom:24px">${revealed === 0 ? "Vem vinner julquizet?" : left === 1 ? "Och vinnaren är …" : "Resultatet …"}</h1>`}
+      <div class="board">${r.map((x, k) => { const shownRow = k >= n - revealed; return `<div class="brow ${k ? "" : "first"} ${shownRow ? "in" : "hid"}"><span class="big">${k + 1}.</span><div class="fill" style="width:${shownRow ? Math.max(28, x.s / top * 100) : 28}%">${shownRow ? esc(x.t) : "?"}</div><b>${shownRow ? x.s + " p" : ""}</b></div>`; }).join("")}</div>
       <p class="mute" style="margin-top:24px" id="ties"></p>`;
-    $("ties").textContent = "Utslagsfrågan: " + TEAMS.map(t => t + " " + (((rows[t] || {}).tie) || "–")).join(" · ");
+    if (done) $("ties").textContent = "Utslagsfrågan: " + TEAMS.map(t => t + " " + (((rows[t] || {}).tie) || "–")).join(" · ");
+    if (!done) $("rev").onclick = () => { revealed++; render(); };
     $("back").onclick = () => setGame({phase: "review", i: Q.length - 1});
     $("home").onclick = () => setGame({phase: "lobby", i: 0});
   }
