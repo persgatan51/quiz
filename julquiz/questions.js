@@ -2,7 +2,7 @@
 window.QUIZ = {
   id: "julquiz-2026",
   title: "Stora julquizet",
-  teams: ["Tomtarna", "Renarna", "Pepparkakorna", "Lussekatterna", "Glöggen"],
+  teams: ["Tomtarna", "Renarna", "Pepparkakorna", "Lussekatterna", "Glöggen", "Snögubbarna", "Julstjärnorna", "Polkagrisarna"],
   cats: { H: "Helsingborg", E: "Gissa julfilmen", M: "Musik", A: "Allmänbildning" },
   // t: mc = flerval A/B/C, txt = fritext (1 p), mus = låt + artist (2 p)
   questions: [

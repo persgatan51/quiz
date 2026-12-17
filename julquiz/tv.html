@@ -43,6 +43,14 @@
 .scroll{overflow-x:auto}
 .pin{max-width:420px;margin:12vh auto;text-align:center}
 .plus{color:var(--gold);font-weight:800;font-size:.9em}
+.nums{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.nums button{min-width:64px;min-height:64px;font-family:"Bowlby One",Impact,sans-serif;font-size:28px}
+.excl{display:flex;gap:8px;flex-wrap:wrap}
+.excl button{background:var(--card);color:var(--mute)}
+.excl button.on{background:var(--gold);color:#1c1300;font-weight:800}
+.hist{margin-bottom:14px}
+.hh{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:20px}
+.hh .del{margin-left:auto}
 .brow.hid .fill{background:var(--card);color:var(--mute)}
 .brow.in{animation:pop .5s ease-out}
 .brow.first.in .fill{box-shadow:0 0 24px rgba(246,196,69,.6)}
@@ -62,11 +70,13 @@
 <body>
 <div id="app" class="wrap"><p class="mute">Laddar…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="../shared/api.js?v=1797400000"></script>
-<script src="questions.js?v=1797227538"></script>
+<script src="../shared/api.js?v=1797490829"></script>
+<script src="questions.js?v=1797490829"></script>
 <script>
 {
-const Z = window.QUIZ, Q = Z.questions, L = "ABC", TEAMS = Z.teams;
+const Z = window.QUIZ, Q = Z.questions, L = "ABC";
+let TEAMS = Z.teams.slice(0, 5);
+const applyState = st => { game = {i: st.current_index, phase: st.phase}; if (st.team_count) TEAMS = Z.teams.slice(0, st.team_count); };
 // ---- Facit (finns bara här) ----
 // mc: index för rätt alternativ. txt: godkända svar. mus: s = låt, a = artist.
 const KEY = [
@@ -150,8 +160,16 @@ const ans = (t, i) => ((rows[t] || {}).answers || {})[i];
 function pts(i, t) { const o = ovr[i + "|" + t]; return o !== undefined ? o : autoPts(i, ans(t, i)); }
 const score = (t, upto = Q.length - 1) => Q.reduce((s, q, i) => i <= upto ? s + pts(i, t) : s, 0);
 function tieDist(t) { const v = parseFloat(String((rows[t] || {}).tie || "").replace(/\s/g,"").replace(",",".")); return isNaN(v) ? Infinity : Math.abs(v - TIE.a); }
-const ranking = (upto) => TEAMS.map(t => ({t, s: score(t, upto), d: tieDist(t)})).sort((a, b) => b.s - a.s || a.d - b.d);
-let revealed = 0;
+const ranking = (upto) => ACTIVE().map(t => ({t, s: score(t, upto), d: tieDist(t)})).sort((a, b) => b.s - a.s || a.d - b.d);
+let ngN = 0, revealed = 0, view = null, history = null, saveMsg = "";
+let excl = store.get("quiz-excl-" + Z.id, []);
+const ACTIVE = () => TEAMS.filter(t => !excl.includes(t));
+function toggleExcl(t) { excl = excl.includes(t) ? excl.filter(x => x !== t) : [...excl, t]; store.set("quiz-excl-" + Z.id, excl); revealed = 0; render(); }
+function resultData() {
+  const r = ranking();
+  return { date: new Date().toLocaleString("sv-SE"), max: MAX, tie: TIE.a, excluded: excl,
+    teams: r.map((x, k) => ({ place: k + 1, team: x.t, points: x.s, tie: ((rows[x.t] || {}).tie) || "" })) };
+}
 const answeredCount = t => Object.values(((rows[t] || {}).answers) || {}).filter(v => typeof v === "object" ? (v.s || v.a) : String(v).trim() !== "").length;
 function shown(i, v) {
   const q = Q[i];
@@ -223,7 +241,7 @@ function renderPin(msg) {
     const p = $("pinin").value.trim(); if (!p) return;
     try { const st = await QuizAPI.state(Z.id); const okk = await QuizAPI.hostSet(Z.id, p, st ? st.current_index : 0, st ? st.phase : "lobby");
       if (!okk) return renderPin("Fel PIN-kod, försök igen.");
-      pin = p; store.set("quiz-pin-" + Z.id, p); if (st) game = {i: st.current_index, phase: st.phase}; online = true; render(); pull();
+      pin = p; store.set("quiz-pin-" + Z.id, p); if (st) applyState(st); online = true; render(); pull();
     } catch (e) { renderPin("Ingen kontakt med servern. Kolla internet och försök igen."); }
   };
   $("pinok").onclick = go; $("pinin").onkeydown = e => { if (e.key === "Enter") go(); }; $("pinin").focus();
@@ -240,17 +258,61 @@ function render() {
 function draw() {
   const g = game, q = Q[g.i];
   const conn = online ? "" : `<p class="conn no">Ingen kontakt med servern just nu – försöker igen.</p>`;
+  if (view === "new") {
+    const has = Object.keys(rows).length > 0;
+    app.innerHTML = `<div class="pin" style="max-width:640px"><span class="chip">Nytt spel</span><h1 style="font-size:44px;margin:16px 0">Hur många lag?</h1>
+      ${has ? `<div class="note">Det finns svar från förra spelet. De raderas när du startar ett nytt. Spara resultatet på resultatsidan först om du vill behålla det.</div>` : ""}
+      <div class="nums">${[2,3,4,5,6,7,8].map(n => `<button data-n="${n}" class="${n === TEAMS.length ? "on" : ""}">${n}</button>`).join("")}</div>
+      <p class="mute" id="ngteams" style="margin-top:14px"></p>
+      <div class="nav" style="justify-content:center;margin-top:20px"><button id="cancel">Avbryt</button><button class="pri" id="startng">Starta nytt spel</button></div><p id="ngmsg" class="no"></p></div>`;
+    let n = ngN || TEAMS.length;
+    const show = () => { $("ngteams").textContent = "Lag: " + Z.teams.slice(0, n).join(", "); app.querySelectorAll(".nums button").forEach(b => b.classList.toggle("on", +b.dataset.n === n)); };
+    app.querySelectorAll(".nums button").forEach(b => b.onclick = () => { n = ngN = +b.dataset.n; show(); }); show();
+    $("cancel").onclick = () => { view = null; render(); };
+    $("startng").onclick = async () => {
+      try { const ok = await QuizAPI.hostNewGame(Z.id, pin, n); if (!ok) { $("ngmsg").textContent = "Det gick inte att starta ett nytt spel."; return; } }
+      catch (e) { $("ngmsg").textContent = "Ingen kontakt med servern. Försök igen."; return; }
+      TEAMS = Z.teams.slice(0, n); rows = {}; aways = []; claims = {}; ovr = {}; excl = []; revealed = 0; saveMsg = "";
+      store.set("quiz-ovr-" + Z.id, ovr); store.set("quiz-excl-" + Z.id, excl);
+      view = null; game = {i: 0, phase: "lobby"}; store.set("quiz-game-" + Z.id, game); render();
+    };
+    return;
+  }
+  if (view === "hist") {
+    app.innerHTML = `<div class="bar"><span class="chip">Tidigare resultat</span><div class="nav"><button id="back">Tillbaka</button></div></div>
+      <div id="hl">${history === null ? `<p class="mute">Hämtar…</p>` : history.length ? "" : `<p class="mute">Inga sparade resultat än.</p>`}</div>`;
+    $("back").onclick = () => { view = null; render(); };
+    if (history && history.length) {
+      const hl = $("hl");
+      history.forEach(h => {
+        const d = document.createElement("div"); d.className = "panel hist";
+        const r = (h.result && h.result.teams) || [];
+        d.innerHTML = `<div class="hh"><b class="hlabel"></b><span class="mute hdate"></span><button class="del">Ta bort</button></div><div class="board small"></div>`;
+        d.querySelector(".hlabel").textContent = h.label || "Resultat";
+        d.querySelector(".hdate").textContent = new Date(h.saved_at).toLocaleString("sv-SE", {dateStyle: "long", timeStyle: "short"});
+        const b = d.querySelector(".board");
+        r.forEach(x => { const row = document.createElement("div"); row.className = "trow"; row.innerHTML = `<span><span class="pl"></span> <span class="tn"></span></span><b class="tp"></b>`;
+          row.querySelector(".pl").textContent = (x.place === 1 ? "🏆" : x.place + ".");
+          row.querySelector(".tn").textContent = x.team; row.querySelector(".tp").textContent = x.points + " p"; b.appendChild(row); });
+        const del = d.querySelector(".del");
+        del.onclick = async () => { if (del.dataset.sure !== "1") { del.dataset.sure = "1"; del.textContent = "Säker?"; return; }
+          try { await QuizAPI.hostDeleteResult(Z.id, pin, h.id); history = history.filter(x => x.id !== h.id); render(); } catch (e) {} };
+        hl.appendChild(d);
+      });
+    }
+    return;
+  }
   if (g.phase === "lobby") {
     app.innerHTML = `<div class="lobby"><div><a href="../" style="display:inline-block;margin-bottom:14px;color:var(--mute)">← Alla quiz</a><br><span class="chip">Julbord 2026</span><h1 style="margin:18px 0">Stora<br>julquizet</h1>
-      <p style="font-size:22px;max-width:32ch">${Q.length} frågor om Helsingborg, julfilmer, musik och allmänbildning. Fem lag, en telefon per lag.</p>
-      <div class="nav" style="margin-top:24px"><button class="pri" id="go">Starta quizet</button><button id="rv">Rättning</button><button id="rs">Nollställ svar</button></div>${conn}</div>
+      <p style="font-size:22px;max-width:32ch">${Q.length} frågor om Helsingborg, julfilmer, musik och allmänbildning. ${TEAMS.length} lag, en telefon per lag.</p>
+      <div class="nav" style="margin-top:24px"><button class="pri" id="go">Starta quizet</button><button id="rv">Rättning</button><button id="ng">Nytt spel</button><button id="hist">Tidigare resultat</button></div>${conn}</div>
       <div class="panel" style="text-align:center"><p style="margin:0 0 12px;font-weight:800;font-size:22px">Skanna och välj ert lag</p><div id="qr"></div>
       <div id="teams" style="margin-top:16px;text-align:left">${teamList()}</div></div></div>`;
     drawQR(240);
     $("go").onclick = () => { setGame({phase: "quiz", i: 0}); startTimer(); };
     $("rv").onclick = () => setGame({phase: "review", i: 0});
-    $("rs").onclick = async () => { const b = $("rs"); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Säker? Klicka igen"; return; }
-      try { await QuizAPI.hostReset(Z.id, pin); rows = {}; aways = []; claims = {}; ovr = {}; store.set("quiz-ovr-" + Z.id, ovr); game = {i: 0, phase: "lobby"}; render(); } catch (e) {} };
+    $("ng").onclick = () => { ngN = 0; view = "new"; render(); };
+    $("hist").onclick = async () => { view = "hist"; history = null; render(); try { history = await QuizAPI.hostResults(Z.id, pin) || []; } catch (e) { history = []; } render(); };
     return;
   }
   if (g.phase === "quiz") {
@@ -277,7 +339,7 @@ function draw() {
     return;
   }
   if (g.phase === "review") {
-    const trs = TEAMS.map(t => {
+    const trs = ACTIVE().map(t => {
       const p = pts(g.i, t), a = autoPts(g.i, ans(t, g.i)), isO = ovr[g.i + "|" + t] !== undefined;
       const btns = Array.from({length: MAXP(q) + 1}, (_, n) => `<button data-t="${esc(t)}" data-p="${n}" class="${p === n ? "on" : ""}">${n} p</button>`).join("");
       return `<tr><td style="font-weight:800;white-space:nowrap">${esc(t)}</td><td><span data-ans="${esc(t)}"></span>${(l => l.length ? `<span class="flag">📵 Lämnade sidan under frågan (${fmtS(l.reduce((s, x) => s + x.secs, 0))})</span>` : "")(awayAt(t, g.i, "quiz"))}</td><td><div class="grade">${btns}</div>${isO ? `<span class="auto">ändrad (auto: ${a} p)</span>` : ""}</td></tr>`;
@@ -313,8 +375,25 @@ function draw() {
       <p class="fact">💡 ${esc(TIE.f)}</p>`
       : `<h1 style="font-size:clamp(40px,6vw,88px);margin-bottom:24px">${revealed === 0 ? "Vem vinner julquizet?" : left === 1 ? "Och vinnaren är …" : "Resultatet …"}</h1>`}
       <div class="board">${r.map((x, k) => { const shownRow = k >= n - revealed; return `<div class="brow ${k ? "" : "first"} ${shownRow ? "in" : "hid"}"><span class="big">${k + 1}.</span><div class="fill" style="width:${shownRow ? Math.max(28, x.s / top * 100) : 28}%">${shownRow ? esc(x.t) : "?"}</div><b>${shownRow ? x.s + " p" : ""}</b></div>`; }).join("")}</div>
-      <p class="mute" style="margin-top:24px" id="ties"></p>`;
-    if (done) $("ties").textContent = "Utslagsfrågan: " + TEAMS.map(t => t + " " + (((rows[t] || {}).tie) || "–")).join(" · ");
+      <p class="mute" style="margin-top:24px" id="ties"></p>
+      <div class="panel" style="margin-top:24px"><p style="margin:0 0 10px;font-weight:800">Lag som tävlade</p>
+        <div class="excl">${TEAMS.map(t => `<button data-x="${esc(t)}" class="${excl.includes(t) ? "" : "on"}">${excl.includes(t) ? "✕ " : "✓ "}${esc(t)}</button>`).join("")}</div>
+        <p class="mute" style="font-size:15px;margin:10px 0 0">Klicka på ett lag som inte var med för att ta bort det från resultatet.</p></div>
+      ${done ? `<div class="panel" style="margin-top:16px"><p style="margin:0 0 10px;font-weight:800">Spara resultatet</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="slabel" style="max-width:420px" maxlength="80"><button class="pri" id="save">Spara</button><button id="ng2">Nytt spel</button></div>
+        <p id="smsg" class="ok">${esc(saveMsg)}</p></div>` : ""}`;
+    app.querySelectorAll(".excl button").forEach(b => b.onclick = () => toggleExcl(b.dataset.x));
+    if (done) {
+      $("slabel").value = store.get("quiz-label-" + Z.id, "Julbord " + new Date().toLocaleDateString("sv-SE", {day: "numeric", month: "long", year: "numeric"}));
+      $("save").onclick = async () => {
+        const label = $("slabel").value.trim(); store.set("quiz-label-" + Z.id, label);
+        try { const id = await QuizAPI.hostSaveResult(Z.id, pin, label, resultData()); saveMsg = id ? "Sparat ✓ Du hittar det under Tidigare resultat." : "Det gick inte att spara."; }
+        catch (e) { saveMsg = "Ingen kontakt med servern. Försök igen."; }
+        render();
+      };
+      $("ng2").onclick = () => { ngN = 0; view = "new"; render(); };
+    }
+    if (done) $("ties").textContent = "Utslagsfrågan: " + ACTIVE().map(t => t + " " + (((rows[t] || {}).tie) || "–")).join(" · ");
     if (!done) $("rev").onclick = () => { revealed++; render(); };
     $("back").onclick = () => setGame({phase: "review", i: Q.length - 1});
     $("home").onclick = () => setGame({phase: "lobby", i: 0});
@@ -323,7 +402,7 @@ function draw() {
 
 if (!pin) renderPin();
 else (async () => {
-  try { const st = await QuizAPI.state(Z.id); if (st) game = {i: st.current_index, phase: st.phase}; online = true; } catch (e) { online = false; }
+  try { const st = await QuizAPI.state(Z.id); if (st) applyState(st); online = true; } catch (e) { online = false; }
   render(); if (game.phase === "quiz" || game.phase === "tie") startTimer(); pull();
 })();
 }

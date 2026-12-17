@@ -25,5 +25,9 @@ window.QuizAPI = (() => {
     away: (quiz, team, key, i, phase, secs, round) => rpc("quiz_away_log", { p_quiz: quiz, p_team: team, p_key: key, p_index: i, p_phase: phase, p_secs: secs ?? null, p_round: round ?? null }, true),
     hostAway: (quiz, pin) => rpc("quiz_host_away", { p_quiz: quiz, p_pin: pin }),
     hostReset: (quiz, pin) => rpc("quiz_host_reset", { p_quiz: quiz, p_pin: pin }),
+    hostNewGame: (quiz, pin, n) => rpc("quiz_host_new_game", { p_quiz: quiz, p_pin: pin, p_team_count: n }),
+    hostSaveResult: (quiz, pin, label, result) => rpc("quiz_host_save_result", { p_quiz: quiz, p_pin: pin, p_label: label, p_result: result }),
+    hostResults: (quiz, pin) => rpc("quiz_host_results", { p_quiz: quiz, p_pin: pin }),
+    hostDeleteResult: (quiz, pin, id) => rpc("quiz_host_delete_result", { p_quiz: quiz, p_pin: pin, p_id: id }),
   };
 })();
