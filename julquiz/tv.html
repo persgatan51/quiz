@@ -369,7 +369,7 @@ function draw() {
     const done = revealed >= n;
     const left = n - revealed;
     const nextLabel = left === 1 ? "Kora vinnaren!" : left === 2 ? "Visa tvåan" : `Visa plats ${left}`;
-    app.innerHTML = `<div class="bar"><span class="chip">Resultat</span><div class="nav"><button id="back">Tillbaka till rättningen</button><button id="home">Startsidan</button>${done ? "" : `<button class="pri" id="rev">${nextLabel}</button>`}</div></div>
+    app.innerHTML = `<div class="bar"><span class="chip">Resultat</span><div class="nav"><button id="back">Tillbaka till rättningen</button><button id="home">Startsidan</button><button id="savetop">Spara resultat</button>${done ? "" : `<button class="pri" id="rev">${nextLabel}</button>`}</div></div>
       ${done ? `<h1 class="win" style="font-size:clamp(44px,7vw,104px);margin-bottom:8px">🏆 ${esc(r[0].t)} vinner!</h1>
       <p class="mute" style="font-size:20px;margin:0 0 20px">${tied ? `Lika poäng – utslagsfrågan avgjorde. Rätt svar: ${TIE.show}.` : `Max var ${MAX} poäng. Utslagsfrågan: ${TIE.show}.`}</p>
       <p class="fact">💡 ${esc(TIE.f)}</p>`
@@ -379,11 +379,11 @@ function draw() {
       <div class="panel" style="margin-top:24px"><p style="margin:0 0 10px;font-weight:800">Lag som tävlade</p>
         <div class="excl">${TEAMS.map(t => `<button data-x="${esc(t)}" class="${excl.includes(t) ? "" : "on"}">${excl.includes(t) ? "✕ " : "✓ "}${esc(t)}</button>`).join("")}</div>
         <p class="mute" style="font-size:15px;margin:10px 0 0">Klicka på ett lag som inte var med för att ta bort det från resultatet.</p></div>
-      ${done ? `<div class="panel" style="margin-top:16px"><p style="margin:0 0 10px;font-weight:800">Spara resultatet</p>
+      ${true ? `<div class="panel" style="margin-top:16px"><p style="margin:0 0 10px;font-weight:800">Spara resultatet</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="slabel" style="max-width:420px" maxlength="80"><button class="pri" id="save">Spara</button><button id="ng2">Nytt spel</button></div>
         <p id="smsg" class="ok">${esc(saveMsg)}</p></div>` : ""}`;
     app.querySelectorAll(".excl button").forEach(b => b.onclick = () => toggleExcl(b.dataset.x));
-    if (done) {
+    {
       $("slabel").value = store.get("quiz-label-" + Z.id, "Julbord " + new Date().toLocaleDateString("sv-SE", {day: "numeric", month: "long", year: "numeric"}));
       $("save").onclick = async () => {
         const label = $("slabel").value.trim(); store.set("quiz-label-" + Z.id, label);
@@ -392,6 +392,7 @@ function draw() {
         render();
       };
       $("ng2").onclick = () => { ngN = 0; view = "new"; render(); };
+      $("savetop").onclick = () => { $("slabel").scrollIntoView({behavior: "smooth", block: "center"}); $("slabel").focus(); };
     }
     if (done) $("ties").textContent = "Utslagsfrågan: " + ACTIVE().map(t => t + " " + (((rows[t] || {}).tie) || "–")).join(" · ");
     if (!done) $("rev").onclick = () => { revealed++; render(); };
