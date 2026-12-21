@@ -9,7 +9,7 @@ window.QUIZ = {
   teams: ["Jennifer", "Alexandra", "Jonas", "Anette", "Spelare 5", "Spelare 6", "Spelare 7", "Spelare 8"],
   cats: { H: "Helsingborg", E: "Gissa julfilmen", M: "Musik", J: "Jul", N: "Nutid" },
   questions: [
-    {"c": "H", "t": "mc", "q": "Hur lång tid tar färjan mellan Helsingborg och Helsingør?", "o": ["Cirka 20 minuter", "Cirka 35 minuter", "Cirka 50 minuter"]},
+    {"c": "H", "t": "mc", "q": "Helsingborg nämns för första gången i ett skrivet dokument. Vilket år?", "o": ["1085", "1145", "1205"]},
     {"c": "E", "t": "txt", "e": "🧝‍♂️🏙️🍝🍬", "q": "Vilken julfilm är det?"},
     {"c": "N", "t": "mc", "q": "Vem vann Melodifestivalen 2026?", "o": ["Medina", "Felicia", "Smash Into Pieces"]},
     {"c": "M", "t": "mus", "q": "Låt 1 i spellistan är en cover. Vilket år kom originalet, och vem framförde det?", "p": ["Årtal för originalet", "Vem framförde originalet?"]},
