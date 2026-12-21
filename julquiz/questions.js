@@ -2,6 +2,9 @@
 window.QUIZ = {
   id: "julquiz-2026",
   title: "Stora julquizet",
+  short: "julquizet",
+  chip: "Julbord 2026",
+  about: "om Helsingborg, julfilmer, musik och allmänbildning",
   teams: ["Tomtarna", "Renarna", "Pepparkakorna", "Lussekatterna", "Glöggen", "Snögubbarna", "Julstjärnorna", "Polkagrisarna"],
   cats: { H: "Helsingborg", E: "Gissa julfilmen", M: "Musik", A: "Allmänbildning" },
   // t: mc = flerval A/B/C, txt = fritext (1 p), mus = låt + artist (2 p)

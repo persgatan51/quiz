@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Familjequizet – tv</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quiz.css?v=1797188274">
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.nav{display:flex;gap:10px;flex-wrap:wrap}
+.tv{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+.qnum{font-size:clamp(20px,2vw,28px);color:var(--gold)}
+.qtext{font-size:clamp(30px,3.6vw,58px);margin:14px 0 24px;max-width:22ch}
+.emoji{font-size:clamp(64px,10vw,150px);line-height:1.2;margin:10px 0 20px;font-family:system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.opts{display:grid;gap:14px}
+.opt{display:flex;gap:18px;align-items:center;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:16px 20px;font-size:clamp(20px,2.2vw,34px);font-weight:600}
+.opt b{font-family:"Bowlby One";color:var(--gold);min-width:1.4em}
+.opt.right{border-color:var(--gold);background:#3b4a12}
+.side{display:grid;gap:16px}
+.timer{position:relative;width:180px;height:180px;margin:0 auto}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer span{position:absolute;inset:0;display:grid;place-items:center;font-family:"Bowlby One";font-size:54px}
+.trow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.trow:last-child{border:0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--line);margin-right:8px;vertical-align:middle}
+.dot.on{background:var(--gold)}
+#qr{background:#fff;padding:12px;border-radius:12px;width:max-content;margin:0 auto}
+#qr img,#qr canvas{display:block}
+.lobby{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center;min-height:80vh}
+.lobby h1{font-size:clamp(48px,7vw,110px)}
+.review table{width:100%;border-collapse:collapse;font-size:clamp(17px,1.6vw,24px)}
+.review td,.review th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.grade{display:flex;gap:6px;flex-wrap:wrap}
+.grade button{min-width:52px;padding:8px}
+.auto{font-size:13px;color:var(--mute);margin-left:6px}
+.board{display:grid;gap:14px}
+.brow{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:14px;align-items:center;font-size:clamp(20px,2.4vw,36px)}
+.brow .fill{height:48px;border-radius:10px;background:var(--red);display:flex;align-items:center;padding-left:14px;font-weight:800;white-space:nowrap}
+.brow.first .fill{background:var(--gold);color:#1c1300}
+.scroll{overflow-x:auto}
+.pin{max-width:420px;margin:12vh auto;text-align:center}
+.plus{color:var(--gold);font-weight:800;font-size:.9em}
+.nums{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.nums button{min-width:64px;min-height:64px;font-family:"Bowlby One",Impact,sans-serif;font-size:28px}
+.excl{display:flex;gap:8px;flex-wrap:wrap}
+.excl button{background:var(--card);color:var(--mute)}
+.excl button.on{background:var(--gold);color:#1c1300;font-weight:800}
+.hist{margin-bottom:14px}
+.hh{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:20px}
+.hh .del{margin-left:auto}
+.brow.hid .fill{background:var(--card);color:var(--mute)}
+.brow.in{animation:pop .5s ease-out}
+.brow.first.in .fill{box-shadow:0 0 24px rgba(246,196,69,.6)}
+.win{animation:pop .7s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.brow.in,.win{animation:none}}
+.fact{font-size:clamp(18px,1.7vw,26px);line-height:1.4;background:var(--bg2);border-left:4px solid var(--gold);border-radius:10px;padding:12px 16px;margin:0 0 18px;max-width:60ch}
+.conn{font-size:14px}
+.away{font-size:14px;color:#ffb4a8;font-weight:600;margin:2px 0 0 20px}
+.away.now{color:#fff;background:var(--red);border-radius:6px;padding:1px 6px;display:inline-block;animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.55}}
+.rel{font-size:12px;padding:2px 8px;min-height:0;margin-left:8px;vertical-align:middle}
+.flag{display:block;font-size:14px;color:#ffb4a8;font-weight:600;margin-top:2px}
+@media(max-width:900px){.tv,.lobby{grid-template-columns:minmax(0,1fr)}.timer{width:130px;height:130px}.timer span{font-size:40px}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"><p class="mute">Laddar…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../shared/api.js?v=1797490829"></script>
+<script src="questions.js?v=1797490829"></script>
+<script>
+{
+const Z = window.QUIZ, Q = Z.questions, L = "ABC";
+let TEAMS = Z.teams.slice(0, 5);
+const applyState = st => { game = {i: st.current_index, phase: st.phase}; if (st.team_count) TEAMS = Z.teams.slice(0, st.team_count); };
+// ---- Facit (finns bara här) ----
+// mc: index för rätt alternativ. txt: godkända svar. mus: s = låt, a = artist.
+const KEY = [
+  {a:0,f:"Sundsleden är en av världens mest trafikerade färjelinjer, med avgångar flera gånger i timmen."},
+  {ok:["elf", "elfen"],show:"Elf",f:"Will Ferrell spelar Buddy, en människa som vuxit upp bland tomtens nissar. Filmen kom 2003."},
+  {a:1,f:"Felicia vann med \"My System\". I Eurovision i Wien slutade hon på 20:e plats."},
+  {s:["1984"],a:["wham", "george michael"],show:"Last Christmas: originalet kom 1984 och framfördes av Wham!",f:"Wham! skänkte intäkterna till svältkatastrofen i Etiopien. Låten blev etta i Storbritannien först 2021."},
+  {a:2,f:"Namnen kommer från dikten A Visit from St. Nicholas från 1823. Rudolf kom till först 1939."},
+  {a:0,f:"Henrik Larsson började i Högaborgs BK och blev sedan legend i både Celtic och Barcelona."},
+  {a:2,f:"Spanien slog Argentina med 1–0 efter förlängning och blev första land att samtidigt ha både herrarnas och damernas VM-titel."},
+  {s:["1942"],a:["bing crosby", "crosby"],show:"White Christmas: originalet kom 1942 och framfördes av Bing Crosby",f:"Bing Crosbys White Christmas räknas som en av världens mest sålda singlar genom tiderna."},
+  {a:1,f:"Dagen är den tjugonde räknat från juldagen. Förr markerade den slutet på julfirandet."},
+  {a:1,f:"Startnumret till ett motionslopp vann. Förra året blev det vuxenleksaken, och första vinnaren 1988 var bakmaskinen."},
+  {s:["1984"],a:["band aid"],show:"Do They Know It's Christmas?: originalet kom 1984 och framfördes av Band Aid",f:"Bob Geldof och Midge Ure skrev låten för att samla in pengar till svältens offer i Etiopien. Versionen ni hörde är Band Aid 30 från 2014."},
+  {ok:["tomten ar far till alla barnen", "tomten ar far"],show:"Tomten är far till alla barnen",f:"Svensk julkomedi från 1999 i regi av Kjell Sundvall."},
+  {a:2,f:"Huset ritades av Kim Utzon och finansierades med pengar som Henry Dunker, mannen bakom gummifabriken, testamenterade till staden."},
+  {a:0,f:"Det blev 18 medaljer totalt – Sveriges bästa vinter-OS någonsin. Sista guldet togs av curlingdamerna."},
+  {s:["1984"],a:["leonard cohen", "cohen"],show:"Hallelujah: originalet kom 1984 och framfördes av Leonard Cohen",f:"Låten blev inte känd förrän andra spelade in den, bland andra Jeff Buckley 1994."},
+  {a:1,f:"Redan första året brann bocken ner på nyårsnatten – och den har förstörts många gånger sedan dess."},
+  {a:2,f:"Hampus Nessvold spelar Per, en stressad advokat som plötsligt utses till ny jultomte."},
+  {s:["1958"],a:["brenda lee"],show:"Rockin' Around the Christmas Tree: originalet kom 1958 och framfördes av Brenda Lee",f:"Brenda Lee var bara 13 år när hon spelade in låten. Den toppade Billboard för första gången 2023."},
+  {a:0,f:"Terrasstrapporna stod klara i början av 1900-talet och är ett av Helsingborgs mest fotograferade motiv."},
+  {ok:["polarexpressen", "polar express", "the polar express"],show:"Polarexpressen",f:"Filmen från 2004 gjordes med motion capture, och Tom Hanks spelar flera av rollerna."},
+  {a:1,f:"Den sjöngs första gången på julafton 1818 i Oberndorf nära Salzburg."},
+  {s:["1951"],a:["perry como", "como", "bing crosby"],show:"It's Beginning to Look a Lot Like Christmas: originalet kom 1951 och framfördes av Perry Como",f:"Både Perry Como och Bing Crosby spelade in låten 1951, så båda godkänns."},
+  {a:2,f:"Dara vann med \"Bangaranga\" – Bulgariens första seger någonsin."},
+  {a:0,f:"Rådhuset ritades av Alfred Hellerström, och glasmålningarna i fönstren skildrar stadens historia."},
+  {s:["1944"],a:["judy garland", "garland"],show:"Have Yourself a Merry Little Christmas: originalet kom 1944 och framfördes av Judy Garland",f:"Judy Garland sjöng den i filmen Meet Me in St. Louis. Texten var först så dyster att hon bad om att få den ändrad."},
+  {a:1,f:"Edward Johnson, Thomas Edisons kompanjon, satte 80 handmålade glödlampor i rött, vitt och blått på granen."},
+];
+const TIE = {a:152777, show:"152 777 (31 december 2025)", f:"Helsingborg är Skånes näst största kommun, efter Malmö."};
+const SECS = 85;
+const MAXP = q => q.t === "mus" ? 2 : 1;
+const MAX = Q.reduce((s, q) => s + MAXP(q), 0);
+
+const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ANSWER_URL = new URL("./", location.href).href;
+
+let pin = store.get("quiz-pin-" + Z.id, "");
+let game = {i: 0, phase: "lobby"};
+let rows = {};            // team -> {answers, tie}
+let ovr = store.get("quiz-ovr-" + Z.id, {});   // "q|team" -> points
+let online = false, timer = null, left = SECS;
+let aways = [];           // {team, q_index, phase, secs, ongoing}
+let claims = {};          // team -> true om en telefon har låst laget
+
+// ---- Fuzzy-rättning ----
+const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g, " ").trim();
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let p = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j-1] + 1, p[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); p = c; }
+  return p[n];
+}
+function close(a, b) { const d = lev(a, b), M = Math.max(a.length, b.length); return 1 - d / M >= (M <= 6 ? 0.74 : 0.8); }
+function matches(ans, variants) {
+  const A = norm(ans); if (!A) return false;
+  const toks = A.split(" ");
+  return variants.some(v => {
+    if ((" " + A + " ").includes(" " + v + " ") || A.replace(/ /g,"") === v.replace(/ /g,"")) return true;
+    if (/^\d+$/.test(v)) return false; // årtal och siffror måste stämma exakt
+    const n = v.split(" ").length;
+    for (let w = Math.max(1, n - 1); w <= n + 1; w++)
+      for (let i = 0; i + w <= toks.length; i++) if (close(toks.slice(i, i + w).join(" "), v)) return true;
+    return false;
+  });
+}
+function autoPts(i, v) {
+  const q = Q[i], k = KEY[i];
+  if (v === undefined || v === null || v === "") return 0;
+  if (q.t === "mc") return String(v) === String(k.a) ? 1 : 0;
+  if (q.t === "txt") return matches(v, k.ok) ? 1 : 0;
+  const o = typeof v === "object" ? v : {s: v, a: v};
+  const all = (o.s || "") + " " + (o.a || "");
+  return (matches(o.s, k.s) || matches(all, k.s) ? 1 : 0) + (matches(o.a, k.a) || matches(all, k.a) ? 1 : 0);
+}
+const ans = (t, i) => ((rows[t] || {}).answers || {})[i];
+function pts(i, t) { const o = ovr[i + "|" + t]; return o !== undefined ? o : autoPts(i, ans(t, i)); }
+const score = (t, upto = Q.length - 1) => Q.reduce((s, q, i) => i <= upto ? s + pts(i, t) : s, 0);
+function tieDist(t) { const v = parseFloat(String((rows[t] || {}).tie || "").replace(/\s/g,"").replace(",",".")); return isNaN(v) ? Infinity : Math.abs(v - TIE.a); }
+const ranking = (upto) => ACTIVE().map(t => ({t, s: score(t, upto), d: tieDist(t)})).sort((a, b) => b.s - a.s || a.d - b.d);
+let ngN = 0, revealed = 0, view = null, history = null, saveMsg = "";
+let excl = store.get("quiz-excl-" + Z.id, []);
+const ACTIVE = () => TEAMS.filter(t => !excl.includes(t));
+function toggleExcl(t) { excl = excl.includes(t) ? excl.filter(x => x !== t) : [...excl, t]; store.set("quiz-excl-" + Z.id, excl); revealed = 0; render(); }
+function resultData() {
+  const r = ranking();
+  return { date: new Date().toLocaleString("sv-SE"), max: MAX, tie: TIE.a, excluded: excl,
+    teams: r.map((x, k) => ({ place: k + 1, team: x.t, points: x.s, tie: ((rows[x.t] || {}).tie) || "" })) };
+}
+const answeredCount = t => Object.values(((rows[t] || {}).answers) || {}).filter(v => typeof v === "object" ? (v.s || v.a) : String(v).trim() !== "").length;
+function shown(i, v) {
+  const q = Q[i];
+  if (v === undefined || v === null || v === "") return "–";
+  if (q.t === "mc") return L[v] + ": " + (q.o[v] || "");
+  if (typeof v === "object") return [v.s, v.a].filter(Boolean).join(" – ") || "–";
+  return v;
+}
+const correct = i => Q[i].t === "mc" ? L[KEY[i].a] + ": " + Q[i].o[KEY[i].a] : KEY[i].show;
+
+// ---- Synk ----
+async function push() { if (!pin) return; try { await QuizAPI.hostSet(Z.id, pin, game.i, game.phase); online = true; } catch (e) { online = false; } }
+function setGame(p) { game = {...game, ...p}; store.set("quiz-game-" + Z.id, game); render(); push(); }
+async function pull() {
+  try {
+    const r = await QuizAPI.hostAnswers(Z.id, pin); const m = {};
+    (r || []).forEach(x => { m[x.team] = {answers: x.answers || {}, tie: x.tie || ""}; });
+    let aw = aways; try { aw = ((await QuizAPI.hostAway(Z.id, pin)) || []).filter(x => x.ongoing ? x.secs >= 2 : x.secs >= 2); } catch (e) {}
+    let cl = claims; try { cl = {}; ((await QuizAPI.claims(Z.id)) || []).forEach(x => cl[x.team] = true); } catch (e) { cl = claims; }
+    const changed = JSON.stringify(m) !== JSON.stringify(rows) || JSON.stringify(aw) !== JSON.stringify(aways) || JSON.stringify(cl) !== JSON.stringify(claims); rows = m; aways = aw; claims = cl;
+    const was = online; online = true;
+    if (!was) render(); else if (changed) softRender();
+  } catch (e) { if (online) { online = false; render(); } }
+  clearTimeout(pullT); pullT = setTimeout(pull, 3000);
+}
+let pullT = null;
+document.addEventListener("visibilitychange", () => { if (!document.hidden && pin) pull(); });
+window.addEventListener("online", () => { if (pin) pull(); });
+function softRender() {
+  if (game.phase === "lobby" || game.phase === "quiz" || game.phase === "tie") { const el = $("teams"); if (el) el.innerHTML = teamList(); }
+  else render();
+}
+
+// ---- Vyer ----
+function startTimer() { clearInterval(timer); left = SECS; drawTimer(); timer = setInterval(() => { left = Math.max(0, left - 1); drawTimer(); if (!left) clearInterval(timer); }, 1000); }
+function drawTimer() { const r = $("ring"), n = $("tleft"); if (!r) return; r.style.strokeDashoffset = String(440 * (1 - left / SECS)); n.textContent = left; r.style.stroke = left <= 10 ? "var(--red)" : "var(--gold)"; }
+const ring = () => `<div class="timer"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/><circle id="ring" cx="80" cy="80" r="70" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="440"/></svg><span id="tleft">${left}</span></div>`;
+// ---- Fuskvakt ----
+const fmtS = n => n >= 60 ? Math.floor(n / 60) + " min " + (n % 60) + " s" : n + " s";
+const awayAt = (t, i, ph) => aways.filter(x => x.team === t && x.phase === ph && (ph === "tie" || x.q_index === i));
+function awayNote(t) {
+  if (game.phase !== "quiz" && game.phase !== "tie") return "";
+  const now = aways.find(x => x.team === t && x.ongoing);
+  if (now) return `<div class="away now">📵 Borta från sidan nu (${fmtS(now.secs)})</div>`;
+  const l = awayAt(t, game.i, game.phase); if (!l.length) return "";
+  return `<div class="away">📵 Lämnade sidan ${l.length > 1 ? l.length + " gånger, " : ""}${fmtS(l.reduce((s, x) => s + x.secs, 0))}</div>`;
+}
+const teamList = () => TEAMS.map(t => `<div class="trow"><span><span class="dot ${claims[t] || rows[t] ? "on" : ""}" title="${claims[t] ? "Låst till en telefon" : "Ingen telefon ännu"}"></span>${esc(t)}${claims[t] ? `<button class="rel" data-rel="${esc(t)}" title="Släpp laget så att det kan väljas på en annan telefon">Släpp</button>` : ""}${awayNote(t)}</span><span class="mute">${answeredCount(t)}/${Q.length}</span></div>`).join("");
+// Släpp ett lag från telefonen (om någon valt fel lag eller bytt telefon). Svaren ligger kvar.
+app.addEventListener("click", async e => {
+  const b = e.target.closest("[data-rel]"); if (!b) return;
+  if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Säker?"; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ""; b.textContent = "Släpp"; } }, 4000); return; }
+  b.disabled = true; b.textContent = "Släpper…";
+  try { await QuizAPI.hostRelease(Z.id, pin, b.dataset.rel); delete claims[b.dataset.rel]; } catch (e) {}
+  softRender();
+});
+const musNo = i => Q.slice(0, i + 1).filter(x => x.t === "mus").length;
+function drawQR(size) {
+  const el = $("qr"); if (!el) return;
+  if (window.QRCode) { try { new QRCode(el, {text: ANSWER_URL, width: size, height: size, correctLevel: QRCode.CorrectLevel.M}); return; } catch (e) {} }
+  el.textContent = ANSWER_URL;
+}
+
+function renderPin(msg) {
+  app.innerHTML = `<div class="pin"><span class="chip">Quizledare</span><h1 style="font-size:40px;margin:16px 0">Ange PIN</h1>
+    <input id="pinin" type="password" autocomplete="off" placeholder="PIN-kod"><button class="pri" id="pinok" style="margin-top:12px;width:100%">Fortsätt</button>
+    <p class="${msg ? "no" : "mute"}">${msg || "PIN-koden behövs för att styra quizet och se lagens svar."}</p></div>`;
+  const go = async () => {
+    const p = $("pinin").value.trim(); if (!p) return;
+    try { const st = await QuizAPI.state(Z.id); const okk = await QuizAPI.hostSet(Z.id, p, st ? st.current_index : 0, st ? st.phase : "lobby");
+      if (!okk) return renderPin("Fel PIN-kod, försök igen.");
+      pin = p; store.set("quiz-pin-" + Z.id, p); if (st) applyState(st); online = true; render(); pull();
+    } catch (e) { renderPin("Ingen kontakt med servern. Kolla internet och försök igen."); }
+  };
+  $("pinok").onclick = go; $("pinin").onkeydown = e => { if (e.key === "Enter") go(); }; $("pinin").focus();
+}
+
+function awaySummary() {
+  const rowsA = TEAMS.map(t => { const l = aways.filter(x => x.team === t); return {t, n: l.length, s: l.reduce((a, x) => a + x.secs, 0)}; });
+  return `<div class="panel"><p style="margin:0 0 6px;font-weight:800">📵 Lämnade sidan</p>${rowsA.map(r => `<div class="trow"><span>${esc(r.t)}</span><span class="${r.n ? "" : "mute"}">${r.n ? r.n + " ggr · " + fmtS(r.s) : "–"}</span></div>`).join("")}</div>`;
+}
+function render() {
+  draw();
+  const m = $("menu"); if (m) m.onclick = () => { clearInterval(timer); setGame({phase: "lobby", i: 0}); };
+}
+function draw() {
+  const g = game, q = Q[g.i];
+  const conn = online ? "" : `<p class="conn no">Ingen kontakt med servern just nu – försöker igen.</p>`;
+  if (view === "new") {
+    const has = Object.keys(rows).length > 0;
+    app.innerHTML = `<div class="pin" style="max-width:640px"><span class="chip">Nytt spel</span><h1 style="font-size:44px;margin:16px 0">Hur många lag?</h1>
+      ${has ? `<div class="note">Det finns svar från förra spelet. De raderas när du startar ett nytt. Spara resultatet på resultatsidan först om du vill behålla det.</div>` : ""}
+      <div class="nums">${[2,3,4,5,6,7,8].map(n => `<button data-n="${n}" class="${n === TEAMS.length ? "on" : ""}">${n}</button>`).join("")}</div>
+      <p class="mute" id="ngteams" style="margin-top:14px"></p>
+      <div class="nav" style="justify-content:center;margin-top:20px"><button id="cancel">Avbryt</button><button class="pri" id="startng">Starta nytt spel</button></div><p id="ngmsg" class="no"></p></div>`;
+    let n = ngN || TEAMS.length;
+    const show = () => { $("ngteams").textContent = "Lag: " + Z.teams.slice(0, n).join(", "); app.querySelectorAll(".nums button").forEach(b => b.classList.toggle("on", +b.dataset.n === n)); };
+    app.querySelectorAll(".nums button").forEach(b => b.onclick = () => { n = ngN = +b.dataset.n; show(); }); show();
+    $("cancel").onclick = () => { view = null; render(); };
+    $("startng").onclick = async () => {
+      try { const ok = await QuizAPI.hostNewGame(Z.id, pin, n); if (!ok) { $("ngmsg").textContent = "Det gick inte att starta ett nytt spel."; return; } }
+      catch (e) { $("ngmsg").textContent = "Ingen kontakt med servern. Försök igen."; return; }
+      TEAMS = Z.teams.slice(0, n); rows = {}; aways = []; claims = {}; ovr = {}; excl = []; revealed = 0; saveMsg = "";
+      store.set("quiz-ovr-" + Z.id, ovr); store.set("quiz-excl-" + Z.id, excl);
+      view = null; game = {i: 0, phase: "lobby"}; store.set("quiz-game-" + Z.id, game); render();
+    };
+    return;
+  }
+  if (view === "hist") {
+    app.innerHTML = `<div class="bar"><span class="chip">Tidigare resultat</span><div class="nav"><button id="back">Tillbaka</button></div></div>
+      <div id="hl">${history === null ? `<p class="mute">Hämtar…</p>` : history.length ? "" : `<p class="mute">Inga sparade resultat än.</p>`}</div>`;
+    $("back").onclick = () => { view = null; render(); };
+    if (history && history.length) {
+      const hl = $("hl");
+      history.forEach(h => {
+        const d = document.createElement("div"); d.className = "panel hist";
+        const r = (h.result && h.result.teams) || [];
+        d.innerHTML = `<div class="hh"><b class="hlabel"></b><span class="mute hdate"></span><button class="del">Ta bort</button></div><div class="board small"></div>`;
+        d.querySelector(".hlabel").textContent = h.label || "Resultat";
+        d.querySelector(".hdate").textContent = new Date(h.saved_at).toLocaleString("sv-SE", {dateStyle: "long", timeStyle: "short"});
+        const b = d.querySelector(".board");
+        r.forEach(x => { const row = document.createElement("div"); row.className = "trow"; row.innerHTML = `<span><span class="pl"></span> <span class="tn"></span></span><b class="tp"></b>`;
+          row.querySelector(".pl").textContent = (x.place === 1 ? "🏆" : x.place + ".");
+          row.querySelector(".tn").textContent = x.team; row.querySelector(".tp").textContent = x.points + " p"; b.appendChild(row); });
+        const del = d.querySelector(".del");
+        del.onclick = async () => { if (del.dataset.sure !== "1") { del.dataset.sure = "1"; del.textContent = "Säker?"; return; }
+          try { await QuizAPI.hostDeleteResult(Z.id, pin, h.id); history = history.filter(x => x.id !== h.id); render(); } catch (e) {} };
+        hl.appendChild(d);
+      });
+    }
+    return;
+  }
+  if (g.phase === "lobby") {
+    app.innerHTML = `<div class="lobby"><div><a href="../" style="display:inline-block;margin-bottom:14px;color:var(--mute)">← Alla quiz</a><br><span class="chip">${esc(Z.chip || "Quiz")}</span><h1 style="margin:18px 0">${esc(Z.title)}</h1>
+      <p style="font-size:22px;max-width:32ch">${Q.length} frågor ${esc(Z.about || "")}. ${TEAMS.length} ${esc(Z.unit || "lag")}, en telefon ${Z.unit === "spelare" ? "var" : "per lag"}.</p>
+      <div class="nav" style="margin-top:24px"><button class="pri" id="go">Starta quizet</button><button id="rv">Rättning</button><button id="ng">Nytt spel</button><button id="hist">Tidigare resultat</button></div>${conn}</div>
+      <div class="panel" style="text-align:center"><p style="margin:0 0 12px;font-weight:800;font-size:22px">Skanna och välj ditt namn</p><div id="qr"></div>
+      <div id="teams" style="margin-top:16px;text-align:left">${teamList()}</div></div></div>`;
+    drawQR(240);
+    $("go").onclick = () => { setGame({phase: "quiz", i: 0}); startTimer(); };
+    $("rv").onclick = () => setGame({phase: "review", i: 0});
+    $("ng").onclick = () => { ngN = 0; view = "new"; render(); };
+    $("hist").onclick = async () => { view = "hist"; history = null; render(); try { history = await QuizAPI.hostResults(Z.id, pin) || []; } catch (e) { history = []; } render(); };
+    return;
+  }
+  if (g.phase === "quiz") {
+    const body = q.t === "mc" ? `<div class="opts">${q.o.map((o, k) => `<div class="opt"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>` : `<div class="emoji">${q.e || "🎵"}</div>`;
+    app.innerHTML = `<div class="bar"><span class="chip">${esc(Z.cats[q.c])}</span><div class="nav">
+      <button id="menu">Till menyn</button><button id="prev">Förra</button><button id="rst">Starta om tiden</button><button class="pri" id="next">${g.i < Q.length - 1 ? "Nästa fråga" : "Till utslagsfrågan"}</button></div></div>
+      <div class="tv"><div><div class="big qnum">Fråga ${g.i + 1} av ${Q.length}</div><h2 class="qtext">${esc(q.q)}</h2>${body}
+      ${q.t === "mus" ? `<p class="mute" style="font-size:20px">Spela låt ${musNo(g.i)} i spellistan i cirka 15 sekunder. 1 poäng för rätt årtal, 1 för vem som framförde originalet.</p>` : ""}${conn}</div>
+      <div class="side">${ring()}<div class="panel"><p style="margin:0 0 6px;font-weight:800">Har svarat</p><div id="teams">${teamList()}</div></div>
+      <div class="panel" style="text-align:center"><div id="qr"></div></div></div></div>`;
+    drawTimer(); drawQR(120);
+    $("prev").onclick = () => { if (g.i > 0) { setGame({i: g.i - 1}); startTimer(); } else setGame({phase: "lobby"}); };
+    $("next").onclick = () => { if (g.i < Q.length - 1) { setGame({i: g.i + 1}); startTimer(); } else { setGame({phase: "tie"}); startTimer(); } };
+    $("rst").onclick = () => startTimer();
+    return;
+  }
+  if (g.phase === "tie") {
+    app.innerHTML = `<div class="bar"><span class="chip">Utslagsfråga</span><div class="nav"><button id="menu">Till menyn</button><button id="prev">Förra</button><button class="pri" id="next">Lås svaren och rätta</button></div></div>
+      <div class="tv"><div><div class="big qnum">Närmast vinner vid lika poäng</div><h2 class="qtext">${esc(Z.tie.q)}</h2><p class="mute" style="font-size:22px">Svara med en siffra.</p>${conn}</div>
+      <div class="side">${ring()}<div class="panel"><div id="teams">${teamList()}</div></div></div></div>`;
+    drawTimer();
+    $("prev").onclick = () => { setGame({phase: "quiz", i: Q.length - 1}); startTimer(); };
+    $("next").onclick = () => { clearInterval(timer); setGame({phase: "review", i: 0}); };
+    return;
+  }
+  if (g.phase === "review") {
+    const trs = ACTIVE().map(t => {
+      const p = pts(g.i, t), a = autoPts(g.i, ans(t, g.i)), isO = ovr[g.i + "|" + t] !== undefined;
+      const btns = Array.from({length: MAXP(q) + 1}, (_, n) => `<button data-t="${esc(t)}" data-p="${n}" class="${p === n ? "on" : ""}">${n} p</button>`).join("");
+      return `<tr><td style="font-weight:800;white-space:nowrap">${esc(t)}</td><td><span data-ans="${esc(t)}"></span>${(l => l.length ? `<span class="flag">📵 Lämnade sidan under frågan (${fmtS(l.reduce((s, x) => s + x.secs, 0))})</span>` : "")(awayAt(t, g.i, "quiz"))}</td><td><div class="grade">${btns}</div>${isO ? `<span class="auto">ändrad (auto: ${a} p)</span>` : ""}</td></tr>`;
+    }).join("");
+    const opts = q.t === "mc" ? `<div class="opts" style="margin-bottom:18px">${q.o.map((o, k) => `<div class="opt ${k === KEY[g.i].a ? "right" : ""}" style="font-size:clamp(18px,1.8vw,26px);padding:10px 16px"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`
+      : `<p style="font-size:clamp(26px,3vw,44px);margin:6px 0 18px">Rätt svar: <span class="ok">${esc(correct(g.i))}</span></p>`;
+    app.innerHTML = `<div class="bar"><span class="chip">Rättning · fråga ${g.i + 1} av ${Q.length}</span><div class="nav">
+      <button id="menu">Till menyn</button><button id="prev">Förra</button><button class="pri" id="next">${g.i < Q.length - 1 ? "Nästa" : "Visa resultatet"}</button></div></div>
+      <div class="tv review"><div><h2 class="qtext" style="font-size:clamp(26px,2.8vw,44px);margin-bottom:12px">${esc(q.q)}</h2>
+      ${q.e ? `<div class="emoji" style="font-size:72px;margin:0 0 10px">${q.e}</div>` : ""}${opts}
+      ${KEY[g.i].f ? `<p class="fact">💡 ${esc(KEY[g.i].f)}</p>` : ""}
+      <div class="scroll"><table><thead><tr><th>Lag</th><th>Svar</th><th>Poäng</th></tr></thead><tbody>${trs}</tbody></table></div>
+      <p class="mute" style="font-size:15px">Poängen sätts automatiskt. Klicka för att ändra om bedömningen blev fel.</p>${conn}</div>
+      <div class="side"><div class="panel"><p style="margin:0 0 6px;font-weight:800">Ställning efter fråga ${g.i + 1}</p>${ranking(g.i).map(r => { const add = pts(g.i, r.t); return `<div class="trow"><span>${esc(r.t)}</span><span>${add ? `<span class="plus">+${add}</span> ` : ""}<b>${r.s} p</b></span></div>`; }).join("")}</div>${awaySummary()}</div></div>`;
+    app.querySelectorAll("[data-ans]").forEach(td => td.textContent = shown(g.i, ans(td.dataset.ans, g.i)));
+    app.querySelectorAll(".grade button").forEach(b => b.onclick = () => {
+      const k = g.i + "|" + b.dataset.t, p = +b.dataset.p;
+      if (p === autoPts(g.i, ans(b.dataset.t, g.i))) delete ovr[k]; else ovr[k] = p;
+      store.set("quiz-ovr-" + Z.id, ovr); render();
+    });
+    $("prev").onclick = () => { if (g.i > 0) setGame({i: g.i - 1}); else setGame({phase: "tie"}); };
+    $("next").onclick = () => { if (g.i < Q.length - 1) setGame({i: g.i + 1}); else { revealed = 0; setGame({phase: "final"}); } };
+    return;
+  }
+  if (g.phase === "final") {
+    const r = ranking(), top = Math.max(1, r[0].s), n = r.length, tied = n > 1 && r[0].s === r[1].s;
+    const done = revealed >= n;
+    const left = n - revealed;
+    const nextLabel = left === 1 ? "Kora vinnaren!" : left === 2 ? "Visa tvåan" : `Visa plats ${left}`;
+    app.innerHTML = `<div class="bar"><span class="chip">Resultat</span><div class="nav"><button id="back">Tillbaka till rättningen</button><button id="home">Startsidan</button><button id="savetop">Spara resultat</button>${done ? "" : `<button class="pri" id="rev">${nextLabel}</button>`}</div></div>
+      ${done ? `<h1 class="win" style="font-size:clamp(44px,7vw,104px);margin-bottom:8px">🏆 ${esc(r[0].t)} vinner!</h1>
+      <p class="mute" style="font-size:20px;margin:0 0 20px">${tied ? `Lika poäng – utslagsfrågan avgjorde. Rätt svar: ${TIE.show}.` : `Max var ${MAX} poäng. Utslagsfrågan: ${TIE.show}.`}</p>
+      <p class="fact">💡 ${esc(TIE.f)}</p>`
+      : `<h1 style="font-size:clamp(40px,6vw,88px);margin-bottom:24px">${revealed === 0 ? `Vem vinner ${esc(Z.short || "quizet")}?` : left === 1 ? "Och vinnaren är …" : "Resultatet …"}</h1>`}
+      <div class="board">${r.map((x, k) => { const shownRow = k >= n - revealed; return `<div class="brow ${k ? "" : "first"} ${shownRow ? "in" : "hid"}"><span class="big">${k + 1}.</span><div class="fill" style="width:${shownRow ? Math.max(28, x.s / top * 100) : 28}%">${shownRow ? esc(x.t) : "?"}</div><b>${shownRow ? x.s + " p" : ""}</b></div>`; }).join("")}</div>
+      <p class="mute" style="margin-top:24px" id="ties"></p>
+      <div class="panel" style="margin-top:24px"><p style="margin:0 0 10px;font-weight:800">Lag som tävlade</p>
+        <div class="excl">${TEAMS.map(t => `<button data-x="${esc(t)}" class="${excl.includes(t) ? "" : "on"}">${excl.includes(t) ? "✕ " : "✓ "}${esc(t)}</button>`).join("")}</div>
+        <p class="mute" style="font-size:15px;margin:10px 0 0">Klicka på ett lag som inte var med för att ta bort det från resultatet.</p></div>
+      ${true ? `<div class="panel" style="margin-top:16px"><p style="margin:0 0 10px;font-weight:800">Spara resultatet</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="slabel" style="max-width:420px" maxlength="80"><button class="pri" id="save">Spara</button><button id="ng2">Nytt spel</button></div>
+        <p id="smsg" class="ok">${esc(saveMsg)}</p></div>` : ""}`;
+    app.querySelectorAll(".excl button").forEach(b => b.onclick = () => toggleExcl(b.dataset.x));
+    {
+      $("slabel").value = store.get("quiz-label-" + Z.id, "Julbord " + new Date().toLocaleDateString("sv-SE", {day: "numeric", month: "long", year: "numeric"}));
+      $("save").onclick = async () => {
+        const label = $("slabel").value.trim(); store.set("quiz-label-" + Z.id, label);
+        try { const id = await QuizAPI.hostSaveResult(Z.id, pin, label, resultData()); saveMsg = id ? "Sparat ✓ Du hittar det under Tidigare resultat." : "Det gick inte att spara."; }
+        catch (e) { saveMsg = "Ingen kontakt med servern. Försök igen."; }
+        render();
+      };
+      $("ng2").onclick = () => { ngN = 0; view = "new"; render(); };
+      $("savetop").onclick = () => { $("slabel").scrollIntoView({behavior: "smooth", block: "center"}); $("slabel").focus(); };
+    }
+    if (done) $("ties").textContent = "Utslagsfrågan: " + ACTIVE().map(t => t + " " + (((rows[t] || {}).tie) || "–")).join(" · ");
+    if (!done) $("rev").onclick = () => { revealed++; render(); };
+    $("back").onclick = () => setGame({phase: "review", i: Q.length - 1});
+    $("home").onclick = () => setGame({phase: "lobby", i: 0});
+  }
+}
+
+if (!pin) renderPin();
+else (async () => {
+  try { const st = await QuizAPI.state(Z.id); if (st) applyState(st); online = true; } catch (e) { online = false; }
+  render(); if (game.phase === "quiz" || game.phase === "tie") startTimer(); pull();
+})();
+}
+</script>
+</body>
+</html>

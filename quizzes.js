@@ -9,4 +9,11 @@ window.QUIZZES = [
     date: "2026-12-16",
     about: "Julbordet med jobbet. Helsingborg, julfilmer, musik och allmänbildning.",
   },
+  {
+    folder: "familjequiz",
+    title: "Familjequizet 2026",
+    emoji: "🎁",
+    date: "2026-12-23",
+    about: "Lillejulafton med familjen. Jul, Helsingborg, nutid och covers för alla åldrar.",
+  },
 ];
