@@ -19,7 +19,7 @@ window.QUIZ = {
     {"c": "M", "t": "mc", "q": "Låt 2 i spellistan. Vilket år blev låten för första gången etta på singellistan i Storbritannien?", "o": ["1984", "1999", "2021"]},
     {"c": "J", "t": "mc", "q": "Vilket datum är tjugondag Knut, när granen dansas ut?", "o": ["6 januari", "13 januari", "20 januari"]},
     {"c": "N", "t": "mc", "q": "Vad utsåg HUI till Årets julklapp 2026?", "o": ["Vuxenleksaken", "Startnumret", "Pickleballracket"]},
-    {"c": "M", "t": "mc", "q": "Låt 3 i spellistan. Vilket år kom låten?", "o": ["1979", "1982", "1985"]},
+    {"c": "M", "t": "mc", "q": "Låt 3 i spellistan. Vilket år kom låten?", "o": ["1978", "1980", "1982"]},
     {"c": "E", "t": "txt", "e": "🎅🧔👶👶👶❓", "q": "Vilken julfilm är det?"},
     {"c": "H", "t": "mc", "q": "Vilket år invigdes Dunkers kulturhus i Helsingborg?", "o": ["1982", "1992", "2002"]},
     {"c": "N", "t": "mc", "q": "Hur många OS-guld tog Sverige i vinter-OS i Milano Cortina 2026?", "o": ["Åtta", "Sex", "Fyra"]},
