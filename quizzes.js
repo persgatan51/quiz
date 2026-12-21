@@ -14,6 +14,6 @@ window.QUIZZES = [
     title: "Familjequizet 2026",
     emoji: "🎁",
     date: "2026-12-23",
-    about: "Lillejulafton med familjen. Jul, Helsingborg, nutid och covers för alla åldrar.",
+    about: "Lillejulafton med familjen. Jul, Helsingborg, nutid och musik från 1976 till i dag.",
   },
 ];
