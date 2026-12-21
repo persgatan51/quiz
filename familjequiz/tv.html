@@ -71,7 +71,7 @@
 <div id="app" class="wrap"><p class="mute">Laddar…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../shared/api.js?v=1797490829"></script>
-<script src="questions.js?v=1797885562"></script>
+<script src="questions.js?v=1797886222"></script>
 <script>
 {
 const Z = window.QUIZ, Q = Z.questions, L = "ABC";
@@ -82,30 +82,30 @@ const applyState = st => { game = {i: st.current_index, phase: st.phase}; if (st
 const KEY = [
   {a:2,f:"Det är kung Knut den heliges gåvobrev till Lunds domkyrka. Därför firade Helsingborg 900 år 1985."},
   {ok:["elf", "elfen"],show:"Elf",f:"Will Ferrell spelar Buddy, en människa som vuxit upp bland tomtens nissar. Filmen kom 2003."},
-  {a:1,f:"Felicia vann med \"My System\". I Eurovision i Wien slutade hon på 20:e plats."},
+  {a:2,f:"Felicia sjöng My System och fick 51 poäng. Bulgarien vann med Dara och Bangaranga."},
   {a:2,f:"The Final Countdown med Europe kom 1986 och blev etta i 25 länder. Bandet bildades i Upplands Väsby norr om Stockholm."},
-  {a:2,f:"Namnen kommer från dikten A Visit from St. Nicholas från 1823. Rudolf kom till först 1939."},
-  {a:0,f:"Henrik Larsson började i Högaborgs BK och blev sedan legend i både Celtic och Barcelona."},
-  {a:2,f:"Spanien slog Argentina med 1–0 efter förlängning och blev första land att samtidigt ha både herrarnas och damernas VM-titel."},
+  {a:0,f:"Namnen kommer från dikten A Visit from St. Nicholas från 1823. Rudolf kom till först 1939."},
+  {a:1,f:"Henrik Larsson började i Högaborgs BK som sexåring och spelade sin allra sista match för klubben 2013."},
+  {a:0,f:"Spanien slog Argentina med 1–0 efter förlängning och blev första land att samtidigt ha både herrarnas och damernas VM-titel."},
   {a:2,f:"Last Christmas kom 1984 men stoppades av Band Aid. Först 2021, 36 år senare, nådde den förstaplatsen."},
-  {a:1,f:"Dagen är den tjugonde räknat från juldagen. Förr markerade den slutet på julfirandet."},
-  {a:1,f:"Startnumret till ett motionslopp vann. Förra året blev det vuxenleksaken, och första vinnaren 1988 var bakmaskinen."},
+  {a:0,f:"Programmet visades första gången i USA i december 1958 och har sänts i SVT varje julafton sedan 1960."},
+  {a:0,f:"Vuxenleksaken vann 2025. I år, 2026, blev det startnumret till ett motionslopp."},
   {a:2,f:"Africa med Toto kom 1982 och blev bandets enda etta i USA. Låten fick nytt liv på nätet, och Weezer gjorde en cover 2018."},
   {ok:["tomten ar far till alla barnen", "tomten ar far"],show:"Tomten är far till alla barnen",f:"Svensk julkomedi från 1999 i regi av Kjell Sundvall."},
-  {a:2,f:"Huset ritades av Kim Utzon och finansierades med pengar som Henry Dunker, mannen bakom gummifabriken, testamenterade till staden."},
-  {a:0,f:"Det blev 18 medaljer totalt – Sveriges bästa vinter-OS någonsin. Sista guldet togs av curlingdamerna."},
+  {a:1,f:"Kronprinsessan Victoria invigde huset den 27 april 2002. Det ritades av dansken Kim Utzon."},
+  {a:1,f:"Det blev åtta guld, sex silver och fyra brons – Sveriges bästa vinter-OS någonsin."},
   {a:0,f:"Hips Don't Lie kom 2006, med Wyclef Jean från Fugees. Shakira framförde den på avslutningen av fotbolls-VM i Berlin."},
-  {a:1,f:"Redan första året brann bocken ner på nyårsnatten – och den har förstörts många gånger sedan dess."},
-  {a:2,f:"Hampus Nessvold spelar Per, en stressad advokat som plötsligt utses till ny jultomte."},
+  {a:0,f:"Redan första året, 1966, brann bocken ner på nyårsnatten – och den har förstörts många gånger sedan dess."},
+  {a:0,f:"Hampus Nessvold spelar Per, en stressad advokat som plötsligt utses till ny jultomte."},
   {a:1,f:"Wake Me Up kom 2013. Det är den amerikanske soulsångaren Aloe Blacc som sjunger – Avicii sjöng aldrig själv på sina hits."},
-  {a:0,f:"Terrasstrapporna stod klara i början av 1900-talet och är ett av Helsingborgs mest fotograferade motiv."},
+  {a:1,f:"Arkitekten Gustaf Améen vann tävlingen om trapporna, och konsul Oscar Trapp drev på bygget."},
   {ok:["polarexpressen", "polar express", "the polar express"],show:"Polarexpressen",f:"Filmen från 2004 gjordes med motion capture, och Tom Hanks spelar flera av rollerna."},
   {a:1,f:"Den sjöngs första gången på julafton 1818 i Oberndorf nära Salzburg."},
   {a:2,f:"Espresso kom 2024. Sabrina Carpenter framförde den första gången på Coachella, och den blev sommarens stora hit."},
-  {a:2,f:"Dara vann med \"Bangaranga\" – Bulgariens första seger någonsin."},
-  {a:0,f:"Rådhuset ritades av Alfred Hellerström, och glasmålningarna i fönstren skildrar stadens historia."},
+  {a:0,f:"Dara vann med \"Bangaranga\" – Bulgariens första seger någonsin."},
+  {a:2,f:"Rådhuset invigdes den 7 januari 1897. Arkitekten Alfred Hellerström var bara 26 år när han vann tävlingen."},
   {a:0,f:"KAJ kommer från Vörå i Finland och sjunger på svenska. Bara bada bastu kom fyra i Eurovision 2025."},
-  {a:1,f:"Edward Johnson, Thomas Edisons kompanjon, satte 80 handmålade glödlampor i rött, vitt och blått på granen."},
+  {a:1,f:"Edward Johnson, Edisons kompanjon, satte 80 handmålade glödlampor i rött, vitt och blått på sin gran i december 1882."},
 ];
 const TIE = {a:152777, show:"152 777 (31 december 2025)", f:"Helsingborg är Skånes näst största kommun, efter Malmö."};
 const SECS = 85;
