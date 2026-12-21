@@ -9,7 +9,7 @@ window.QUIZ = {
   teams: ["Jennifer", "Alexandra", "Jonas", "Anette", "Spelare 5", "Spelare 6", "Spelare 7", "Spelare 8"],
   cats: { H: "Helsingborg", E: "Gissa julfilmen", M: "Musik", J: "Jul", N: "Nutid" },
   questions: [
-    {"c": "H", "t": "mc", "q": "Helsingborg nämns för första gången i ett skrivet dokument. Vilket år?", "o": ["1085", "1145", "1205"]},
+    {"c": "H", "t": "mc", "q": "Helsingborg nämns för första gången i ett skrivet dokument. Vilket år?", "o": ["900-talet", "1012", "1085"]},
     {"c": "E", "t": "txt", "e": "🧝‍♂️🏙️🍝🍬", "q": "Vilken julfilm är det?"},
     {"c": "N", "t": "mc", "q": "Vem vann Melodifestivalen 2026?", "o": ["Medina", "Felicia", "Smash Into Pieces"]},
     {"c": "M", "t": "mc", "q": "Låt 1 i spellistan. Vilken ort kommer bandet från?", "o": ["Sollentuna", "Märsta", "Upplands Väsby"]},
