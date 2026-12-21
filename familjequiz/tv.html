@@ -71,7 +71,7 @@
 <div id="app" class="wrap"><p class="mute">Laddar…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../shared/api.js?v=1797490829"></script>
-<script src="questions.js?v=1797884362"></script>
+<script src="questions.js?v=1797884656"></script>
 <script>
 {
 const Z = window.QUIZ, Q = Z.questions, L = "ABC";
@@ -83,28 +83,28 @@ const KEY = [
   {a:0,f:"Det är kung Knut den heliges gåvobrev till Lunds domkyrka. Därför firade Helsingborg 900 år 1985."},
   {ok:["elf", "elfen"],show:"Elf",f:"Will Ferrell spelar Buddy, en människa som vuxit upp bland tomtens nissar. Filmen kom 2003."},
   {a:1,f:"Felicia vann med \"My System\". I Eurovision i Wien slutade hon på 20:e plats."},
-  {s:["abba"],y:1976,show:"Dancing Queen – ABBA (1976)",f:"ABBA framförde låten för första gången på en tv-gala kvällen före kungabröllopet 1976."},
+  {a:1,f:"Dancing Queen kom 1976. ABBA framförde den första gången på en tv-gala kvällen före kungabröllopet."},
   {a:2,f:"Namnen kommer från dikten A Visit from St. Nicholas från 1823. Rudolf kom till först 1939."},
   {a:0,f:"Henrik Larsson började i Högaborgs BK och blev sedan legend i både Celtic och Barcelona."},
   {a:2,f:"Spanien slog Argentina med 1–0 efter förlängning och blev första land att samtidigt ha både herrarnas och damernas VM-titel."},
-  {s:["wham", "george michael"],y:1984,show:"Last Christmas – Wham! (1984)",f:"Wham! skänkte intäkterna till svältkatastrofen i Etiopien. Låten blev etta i Storbritannien först 2021."},
+  {a:2,f:"Last Christmas med Wham! kom 1984. Intäkterna skänktes till svältkatastrofen i Etiopien."},
   {a:1,f:"Dagen är den tjugonde räknat från juldagen. Förr markerade den slutet på julfirandet."},
   {a:1,f:"Startnumret till ett motionslopp vann. Förra året blev det vuxenleksaken, och första vinnaren 1988 var bakmaskinen."},
-  {s:["roxette", "per gessle", "marie fredriksson"],y:1991,show:"Joyride – Roxette (1991)",f:"Joyride blev etta i USA. Titeln kom från en intervju där Paul McCartney sa att det var som en joyride att skriva låtar med Linda."},
+  {a:0,f:"Joyride kom 1991 och blev etta i USA. Titeln kom från en intervju med Paul McCartney."},
   {ok:["tomten ar far till alla barnen", "tomten ar far"],show:"Tomten är far till alla barnen",f:"Svensk julkomedi från 1999 i regi av Kjell Sundvall."},
   {a:2,f:"Huset ritades av Kim Utzon och finansierades med pengar som Henry Dunker, mannen bakom gummifabriken, testamenterade till staden."},
   {a:0,f:"Det blev 18 medaljer totalt – Sveriges bästa vinter-OS någonsin. Sista guldet togs av curlingdamerna."},
-  {s:["shakira", "wyclef jean", "wyclef"],y:2006,show:"Hips Don't Lie – Shakira med Wyclef Jean (2006)",f:"Shakira framförde låten på avslutningen av fotbolls-VM i Berlin 2006."},
+  {a:2,f:"Hips Don't Lie kom 2006, med Wyclef Jean. Shakira framförde den på avslutningen av fotbolls-VM i Berlin samma år."},
   {a:1,f:"Redan första året brann bocken ner på nyårsnatten – och den har förstörts många gånger sedan dess."},
   {a:2,f:"Hampus Nessvold spelar Per, en stressad advokat som plötsligt utses till ny jultomte."},
-  {s:["avicii", "tim bergling", "aloe blacc"],y:2013,show:"Wake Me Up – Avicii (2013)",f:"Det är Aloe Blacc som sjunger. Tim Bergling, alias Avicii, kom från Stockholm."},
+  {a:0,f:"Wake Me Up kom 2013 och är gjord av Avicii, alltså Tim Bergling från Stockholm. Det är Aloe Blacc som sjunger."},
   {a:0,f:"Terrasstrapporna stod klara i början av 1900-talet och är ett av Helsingborgs mest fotograferade motiv."},
   {ok:["polarexpressen", "polar express", "the polar express"],show:"Polarexpressen",f:"Filmen från 2004 gjordes med motion capture, och Tom Hanks spelar flera av rollerna."},
   {a:1,f:"Den sjöngs första gången på julafton 1818 i Oberndorf nära Salzburg."},
-  {s:["sabrina carpenter", "sabrina"],y:2024,show:"Espresso – Sabrina Carpenter (2024)",f:"Sabrina Carpenter framförde låten första gången på Coachella i april 2024, och den blev en av sommarens största hits."},
+  {a:2,f:"Espresso kom 2024. Sabrina Carpenter framförde den första gången på Coachella, och den blev sommarens stora hit."},
   {a:2,f:"Dara vann med \"Bangaranga\" – Bulgariens första seger någonsin."},
   {a:0,f:"Rådhuset ritades av Alfred Hellerström, och glasmålningarna i fönstren skildrar stadens historia."},
-  {s:["kaj"],y:2025,show:"Bara bada bastu – KAJ (2025)",f:"KAJ kommer från Vörå i Finland. De vann Melodifestivalen 2025 och kom fyra i Eurovision."},
+  {a:1,f:"Bara bada bastu med KAJ kom 2025. Gruppen kommer från Vörå i Finland, vann Melodifestivalen och kom fyra i Eurovision."},
   {a:1,f:"Edward Johnson, Thomas Edisons kompanjon, satte 80 handmålade glödlampor i rött, vitt och blått på granen."},
 ];
 const TIE = {a:152777, show:"152 777 (31 december 2025)", f:"Helsingborg är Skånes näst största kommun, efter Malmö."};
@@ -231,7 +231,7 @@ app.addEventListener("click", async e => {
   try { await QuizAPI.hostRelease(Z.id, pin, b.dataset.rel); delete claims[b.dataset.rel]; } catch (e) {}
   softRender();
 });
-const musNo = i => Q.slice(0, i + 1).filter(x => x.t === "mus").length;
+const musNo = i => Q.slice(0, i + 1).filter(x => x.c === "M").length;
 function drawQR(size) {
   const el = $("qr"); if (!el) return;
   if (window.QRCode) { try { new QRCode(el, {text: ANSWER_URL, width: size, height: size, correctLevel: QRCode.CorrectLevel.M}); return; } catch (e) {} }
@@ -325,7 +325,7 @@ function draw() {
     app.innerHTML = `<div class="bar"><span class="chip">${esc(Z.cats[q.c])}</span><div class="nav">
       <button id="menu">Till menyn</button><button id="prev">Förra</button><button id="rst">Starta om tiden</button><button class="pri" id="next">${g.i < Q.length - 1 ? "Nästa fråga" : "Till utslagsfrågan"}</button></div></div>
       <div class="tv"><div><div class="big qnum">Fråga ${g.i + 1} av ${Q.length}</div><h2 class="qtext">${esc(q.q)}</h2>${body}
-      ${q.t === "mus" ? `<p class="mute" style="font-size:20px">Spela låt ${musNo(g.i)} i spellistan i cirka 15 sekunder. 1 poäng för artisten, 1 poäng om årtalet stämmer inom ±2 år.</p>` : ""}${conn}</div>
+      ${q.c === "M" ? `<p class="mute" style="font-size:20px">🎵 Spela låt ${musNo(g.i)} i spellistan i cirka 20 sekunder.</p>` : ""}${conn}</div>
       <div class="side">${ring()}<div class="panel"><p style="margin:0 0 6px;font-weight:800">Har svarat</p><div id="teams">${teamList()}</div></div>
       <div class="panel" style="text-align:center"><div id="qr"></div></div></div></div>`;
     drawTimer(); drawQR(120);
