@@ -25,7 +25,7 @@ window.QUIZ = {
     {"c": "N", "t": "mc", "q": "Hur många OS-guld tog Sverige i vinter-OS i Milano Cortina 2026?", "o": ["Sex", "Åtta", "Nio"]},
     {"c": "M", "t": "mc", "q": "Låt 4 i spellistan. Shakira sjunger. Men vem gästar låten?", "o": ["Wyclef Jean", "Pitbull", "Alejandro Sanz"]},
     {"c": "J", "t": "mc", "q": "Vilket år stod Gävlebocken på plats för första gången?", "o": ["1966", "1967", "1968"]},
-    {"c": "N", "t": "mc", "q": "Vad heter SVT:s julkalender 2026?", "o": ["Den ofrivillige tomten", "Trolltider", "Tomtemaskinen"]},
+    {"c": "N", "t": "mc", "q": "Vad heter SVT:s julkalender 2026?", "o": ["Den ofrivillige tomten", "Den motvillige tomten", "Den hemlige tomten"]},
     {"c": "M", "t": "mc", "q": "Låt 5 i spellistan. Låten är gjord av Avicii. Men vem sjunger?", "o": ["Avicii själv", "Aloe Blacc", "John Legend"]},
     {"c": "H", "t": "mc", "q": "Terrasstrapporna har ett annat, officiellt namn. Vilket?", "o": ["Kungstrappan", "Konung Oscar II:s terrass", "Gustaf V:s trappor"]},
     {"c": "E", "t": "txt", "e": "🚂❄️🎅🔔", "q": "Vilken julfilm är det?"},
