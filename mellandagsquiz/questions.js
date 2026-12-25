@@ -6,7 +6,7 @@ window.QUIZ = {
   chip: "Julen 2026",
   about: "om jul, film, musik, Helsingborg och året som gått",
   unit: "spelare",
-  teams: ["Spelare 1", "Spelare 2", "Spelare 3", "Spelare 4", "Spelare 5", "Spelare 6", "Spelare 7", "Spelare 8"],
+  teams: ["Jennifer", "Alexandra", "Johan", "Maria", "Rut", "Vera", "Viggo", "Spelare 8"],
   cats: { H: "Helsingborg", E: "Gissa filmen", M: "Musik", J: "Jul", N: "Nutid" },
   questions: [
     {"c": "H", "t": "mc", "q": "Hur brett är Öresund på det smalaste stället, mellan Helsingborg och Helsingör?", "o": ["Cirka 4 km", "Cirka 6 km", "Cirka 8 km"]},
