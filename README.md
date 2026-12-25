@@ -11,6 +11,7 @@ Quiz för jobbet, publicerade med GitHub Pages och med svar i Supabase.
   - `index.html` – svarssidan som lagen öppnar via QR-koden.
   - `tv.html` – tv-läget för quizledaren: frågor, nedräkning, rättning och poängtavla (kräver PIN).
   - `questions.js` – frågorna utan facit. Facit ligger i `tv.html`.
+- `familjequiz/` och `mellandagsquiz/` – samma uppbyggnad, men med en spelare per telefon i stället för lag.
 
 ## Databas (Supabase)
 

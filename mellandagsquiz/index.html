@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mellandagsquizet – svara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quiz.css?v=1797188504">
+<style>
+.team{max-width:640px;margin:0 auto}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:20px}
+.pick button{min-height:72px;font-size:20px;font-weight:800;background:var(--red)}
+.qc{display:none;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;scroll-margin-top:80px}
+.qc.cur{display:block;border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,196,69,.25);padding:20px;margin-top:12px}
+.qc.cur h3{font-size:24px;margin-bottom:14px}
+.qc.cur .abc button{min-height:88px;font-size:36px}
+.wait{text-align:center;padding:40px 10px}
+.qc h3{margin:0 0 8px;font-size:17px;line-height:1.35}
+.qc .em{font-size:36px;margin-bottom:6px}
+.abc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.abc button{font-family:"Bowlby One",Impact,sans-serif;font-size:24px;min-height:56px}
+.abc b{display:inline-block;width:1.6em}
+.sticky{position:sticky;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 10px;background:var(--bg);z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.saved{font-size:14px;white-space:nowrap}
+.two{display:grid;gap:8px}
+.pick button:disabled{background:var(--bg2);opacity:.55}
+.pick button small{display:block;font-size:13px;font-weight:600}
+.confirm{margin-top:20px;display:grid;gap:10px}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"><p class="mute">Laddar…</p></div>
+<script src="../shared/api.js?v=1797490829"></script>
+<script src="questions.js?v=1798219257"></script>
+<script>
+{
+const Z = window.QUIZ, Q = Z.questions, L = "ABC";
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "quiz-team-" + Z.id;
+let team = null; try { team = localStorage.getItem(KEY); } catch (e) {}
+if (team && !Z.teams.includes(team)) team = null;
+let mine = { answers: {}, tie: "" }, state = { current_index: 0, phase: "lobby", round: null };
+let saveT = null, saving = false, dirty = false, rendered = false;
+// Varje telefon får ett eget id. Laget låses till telefonen; bara quizledaren kan släppa det (på tv:n).
+const DEV_KEY = "quiz-device";
+let device = null; try { device = localStorage.getItem(DEV_KEY); } catch (e) {}
+if (!device) { device = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); try { localStorage.setItem(DEV_KEY, device); } catch (e) {} }
+let taken = {}, legacy = false;   // taken: lag -> true om en annan telefon har det
+async function loadClaims() {
+  try { const r = await QuizAPI.claims(Z.id, device); const m = {}; (r || []).forEach(x => m[x.team] = x.mine ? "mine" : "other"); return m; }
+  catch (e) { if (String(e).includes("404")) legacy = true; return null; }
+}
+
+const locked = () => ["review", "final"].includes(state.phase);
+const teamsNow = () => Z.teams.slice(0, state.team_count || 7);
+function status(t) { const s = document.getElementById("saved"); if (s) s.textContent = t; }
+
+let pickMsg = "";
+async function renderPick(msg) {
+  rendered = false; team = null; if (msg !== undefined) pickMsg = msg;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  const c = await loadClaims(); if (c) taken = c;
+  if (team) return;
+  app.innerHTML = `<div class="team"><span class="chip">${esc(Z.title)}</span><h1 style="font-size:40px;margin:16px 0 6px">Vem är du?</h1>
+    <p class="mute">En telefon var. Frågorna visas på tv:n, en i taget – här svarar du på den fråga som visas just nu. Svaren sparas direkt.</p>
+    ${pickMsg ? `<div class="note">${esc(pickMsg)}</div>` : ""}
+    <div class="pick">${teamsNow().map(n => taken[n] === "other" ? `<button disabled>${esc(n)}<small>Upptaget</small></button>` : `<button data-t="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>`;
+  app.querySelectorAll(".pick button[data-t]").forEach(b => b.onclick = () => confirmPick(b.dataset.t));
+}
+function confirmPick(t) {
+  app.innerHTML = `<div class="team"><span class="chip">${esc(Z.title)}</span><h1 style="font-size:40px;margin:16px 0 6px">${esc(t)}?</h1>
+    <p class="mute">Namnet låses till den här telefonen och kan inte bytas härifrån. Har du valt fel får quizledaren släppa namnet på tv:n.</p>
+    <div class="confirm"><button class="pri" id="yes">Ja, jag är ${esc(t)}</button><button id="no">Tillbaka</button></div></div>`;
+  document.getElementById("yes").onclick = () => choose(t, true);
+  document.getElementById("no").onclick = () => renderPick();
+}
+async function choose(t, fresh) {
+  app.innerHTML = `<div class="team"><p class="mute">${fresh ? "Låser namnet…" : "Hämtar dina svar…"}</p></div>`;
+  if (!legacy) {
+    let r = null;
+    try { r = await QuizAPI.claim(Z.id, t, device); } catch (e) { if (String(e).includes("404")) legacy = true; else if (fresh) return renderPick("Ingen kontakt med servern. Försök igen."); }
+    if (r === "taken") return renderPick(fresh ? `${t} har redan valts på en annan telefon. Välj ett annat namn, eller be quizledaren släppa det om det blivit fel.` : `${t} används nu på en annan telefon. Fråga quizledaren om det blivit fel.`);
+    if (r && r !== "ok") return renderPick("Något gick fel. Försök igen.");
+  }
+  team = t; try { localStorage.setItem(KEY, t); } catch (e) {}
+  try { const r = await QuizAPI.teamAnswers(Z.id, t); mine = r ? { answers: r.answers || {}, tie: r.tie || "" } : { answers: {}, tie: "" }; }
+  catch (e) { mine = { answers: {}, tie: "" }; }
+  renderTeam();
+}
+function card(q, i) {
+  const v = mine.answers[i];
+  let inp;
+  if (q.t === "mc") inp = `<div class="abc">${q.o.map((o, k) => `<button data-q="${i}" data-v="${k}" class="${String(v) === String(k) ? "on" : ""}">${L[k]}</button>`).join("")}</div>`;
+  else if (q.t === "mus") inp = `<div class="two"><input data-q="${i}" data-f="s" placeholder="${esc((q.p || [])[0] || "Låtens namn")}" autocomplete="off"${q.p ? ' inputmode="numeric"' : ""}><input data-q="${i}" data-f="a" placeholder="${esc((q.p || [])[1] || "Artist")}" autocomplete="off"></div>`;
+  else inp = `<input data-q="${i}" placeholder="Filmens namn" autocomplete="off">`;
+  return `<div class="qc" id="qc${i}"><h3>Fråga ${i + 1} <span class="mute" style="font-weight:400">· ${esc(Z.cats[q.c])}</span></h3>${inp}</div>`;
+}
+function renderTeam() {
+  rendered = true;
+  app.innerHTML = `<div class="team"><div class="sticky"><b style="font-size:20px">${esc(team)}</b><span class="saved mute" id="saved">Redo</span></div>
+    <div id="lockmsg"></div><div id="waitmsg"></div>
+    ${Q.map(card).join("")}
+    <div class="qc" id="qctie"><h3>Utslagsfråga</h3><input id="tie" inputmode="numeric" placeholder="Svara med en siffra" autocomplete="off"></div></div>`;
+  app.querySelectorAll("input[data-q]").forEach(el => {
+    const i = el.dataset.q, f = el.dataset.f, v = mine.answers[i];
+    el.value = f ? ((v && typeof v === "object" ? v[f] : "") || "") : (typeof v === "string" ? v : "");
+    el.oninput = () => {
+      if (f) { const o = (mine.answers[i] && typeof mine.answers[i] === "object") ? { ...mine.answers[i] } : {}; o[f] = el.value; mine.answers[i] = o; }
+      else mine.answers[i] = el.value;
+      queue();
+    };
+  });
+  const tie = document.getElementById("tie"); tie.value = mine.tie || ""; tie.oninput = () => { mine.tie = tie.value; queue(); };
+  app.querySelectorAll(".abc button").forEach(b => b.onclick = () => {
+    if (locked()) return;
+    mine.answers[b.dataset.q] = +b.dataset.v;
+    b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    queue();
+  });
+  applyState(true);
+}
+function applyState(scroll) {
+  if (!rendered) return;
+  const lk = locked();
+  app.querySelectorAll("input, .abc button").forEach(el => el.disabled = lk);
+  document.getElementById("lockmsg").innerHTML = lk ? `<div class="note">Pennorna ner! Svaren är inlämnade och rättningen visas på tv:n.</div>` : "";
+  document.querySelectorAll(".qc.cur").forEach(e => e.classList.remove("cur"));
+  const id = state.phase === "tie" ? "qctie" : state.phase === "quiz" ? "qc" + state.current_index : null;
+  const el = id && document.getElementById(id);
+  if (el) { el.classList.add("cur"); lockScreenOn(); }
+  const w = document.getElementById("waitmsg");
+  w.innerHTML = el ? `<p class="mute" style="font-size:13px;margin:8px 0 0">📵 Stanna på den här sidan medan frågan pågår. Byter du app syns det på tv:n.</p>` : lk ? "" : `<div class="wait"><h2 style="font-size:30px">Snart börjar det!</h2><p class="mute">Titta på tv:n. Svarsknapparna dyker upp här när första frågan visas.</p></div>`;
+}
+function wipe() {
+  clearTimeout(saveT); dirty = false; mine = { answers: {}, tie: "" };
+  if (team && !teamsNow().includes(team)) { renderPick("Ett nytt quiz har startat. Välj namn igen."); return; }
+  if (team) { const t = team; rendered = false; choose(t).then(() => status("Quizet har nollställts")); }
+}
+function kicked() {
+  clearTimeout(saveT); dirty = false; mine = { answers: {}, tie: "" };
+  renderPick("Quizledaren har släppt namnet från den här telefonen. Välj namn igen.");
+}
+function queue() { dirty = true; status("Sparar…"); clearTimeout(saveT); saveT = setTimeout(save, 600); }
+async function save() {
+  if (saving) { saveT = setTimeout(save, 400); return; }
+  saving = true; dirty = false;
+  try {
+    let r;
+    try { r = await QuizAPI.submit(Z.id, team, mine.answers, String(mine.tie || ""), state.round, legacy ? null : device); }
+    catch (e) { if (legacy || !String(e).includes("404")) throw e; legacy = true; r = await QuizAPI.submit(Z.id, team, mine.answers, String(mine.tie || ""), state.round, null); }
+    if (r === "not_yours") { saving = false; return kicked(); }
+    if (r === "ok") status(dirty ? "Sparar…" : "Sparat ✓");
+    else if (r === "locked") { status("Låst"); state.phase = "review"; applyState(false); }
+    else if (r === "reset") { wipe(); }
+    else status("Kunde inte spara");
+  } catch (e) { status("Ingen kontakt – försöker igen"); dirty = true; saveT = setTimeout(save, 3000); }
+  saving = false;
+}
+async function poll() {
+  try {
+    const s = await QuizAPI.state(Z.id);
+    if (s) {
+      const wasReset = state.round !== null && s.round !== state.round;
+      const moved = s.current_index !== state.current_index || s.phase !== state.phase; state = s;
+      if (wasReset) wipe(); else if (moved) applyState(true);
+    }
+  } catch (e) {}
+  // Har quizledaren släppt laget? Eller har ett lag blivit upptaget medan vi står på valsidan?
+  if (!legacy && (team && rendered || !team)) {
+    const c = await loadClaims();
+    if (c && team && rendered && c[team] !== "mine" && !saving) kicked();
+    else if (c && !team && document.querySelector(".pick") && JSON.stringify(c) !== JSON.stringify(taken)) renderPick();
+  }
+  setTimeout(poll, 2000);
+}
+// ---- Fuskvakt: registrerar när laget lämnar sidan under en fråga ----
+const AWAY_KEY = "quiz-away-" + Z.id;
+let away = null; try { away = JSON.parse(sessionStorage.getItem(AWAY_KEY) || "null"); } catch (e) {}
+const active = () => team && rendered && (state.phase === "quiz" || state.phase === "tie");
+function sendAway(a, secs) { QuizAPI.away(Z.id, a.team, a.k, a.i, a.phase, secs, state.round).catch(() => {}); }
+function wentAway() {
+  if (away || !active()) return;
+  away = { k: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), team, i: state.current_index, phase: state.phase, t: Date.now() };
+  try { sessionStorage.setItem(AWAY_KEY, JSON.stringify(away)); } catch (e) {}
+  sendAway(away, null);
+}
+function cameBack() {
+  if (!away) return;
+  const a = away; away = null;
+  try { sessionStorage.removeItem(AWAY_KEY); } catch (e) {}
+  sendAway(a, Math.round((Date.now() - a.t) / 1000));
+  lockScreenOn();
+}
+document.addEventListener("visibilitychange", () => document.hidden ? wentAway() : cameBack());
+window.addEventListener("pagehide", wentAway);
+window.addEventListener("pageshow", () => { if (!document.hidden) cameBack(); });
+// Håll skärmen tänd så att en släckt skärm inte ser ut som fusk
+let wake = null;
+async function lockScreenOn() { try { if (navigator.wakeLock && !wake && active()) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => wake = null); } } catch (e) {} }
+document.addEventListener("click", lockScreenOn);
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+(async () => { try { const s = await QuizAPI.state(Z.id); if (s) state = s; } catch (e) {} if (team && !teamsNow().includes(team)) team = null; team ? choose(team) : renderPick(); poll(); if (away && !document.hidden) cameBack(); })();
+}
+</script>
+</body>
+</html>

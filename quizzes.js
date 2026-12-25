@@ -16,4 +16,10 @@ window.QUIZZES = [
     date: "2026-12-23",
     about: "Lillejulafton med familjen. Jul, Helsingborg, nutid och musik från 1976 till i dag.",
   },
+  {
+    folder: "mellandagsquiz",
+    title: "Mellandagsquizet 2026",
+    emoji: "✨",
+    about: "Sju spelare i åldrarna 16 till 50. Jul, film, Helsingborg, nutid och musik från 1975 till i dag.",
+  },
 ];
