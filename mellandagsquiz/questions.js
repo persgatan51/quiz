@@ -20,7 +20,7 @@ window.QUIZ = {
     {"c": "J", "t": "mc", "q": "I vilket land har barnen inte en jultomte utan tretton stycken?", "o": ["Island", "Finland", "Estland"]},
     {"c": "N", "t": "mc", "q": "Vilken film vann Oscar för bästa film 2026?", "o": ["Sinners", "Marty Supreme", "One Battle After Another"]},
     {"c": "M", "t": "mc", "q": "Låt 3 i spellistan. Vilket år kom låten?", "o": ["1975", "1977", "1979"]},
-    {"c": "E", "t": "txt", "e": "👵🤵🍽️🥂🐯", "q": "Vilken nyårsklassiker är det?"},
+    {"c": "E", "t": "txt", "e": "🎆👩📔🍷🩲💘", "q": "Vilken film är det? Den börjar på en nyårsfest."},
     {"c": "H", "t": "mc", "q": "Vilket udda museum öppnade i Helsingborg 2017?", "o": ["Disgusting Food Museum", "Museum of Failure", "Museum of Broken Relationships"]},
     {"c": "N", "t": "mc", "q": "Artemis II tog i april 2026 människor till månen för första gången på länge. Vilket år var det senast?", "o": ["1969", "1972", "1975"]},
     {"c": "M", "t": "mc", "q": "Låt 4 i spellistan. Vad syftar låtens titel på?", "o": ["En koreansk dans", "En koreansk maträtt", "En koreansk dryckeslek"]},
