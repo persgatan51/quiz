@@ -18,7 +18,7 @@ window.QUIZZES = [
   },
   {
     folder: "mellandagsquiz",
-    title: "Mellandagsquizet 2026",
+    title: "Mellan\u00ADdagsquizet 2026",
     emoji: "✨",
     about: "Sju spelare i åldrarna 16 till 50. Jul, film, Helsingborg, nutid och musik från 1975 till i dag.",
   },
