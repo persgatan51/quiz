@@ -12,6 +12,7 @@ Quiz för jobbet, publicerade med GitHub Pages och med svar i Supabase.
   - `tv.html` – tv-läget för quizledaren: frågor, nedräkning, rättning och poängtavla (kräver PIN).
   - `questions.js` – frågorna utan facit. Facit ligger i `tv.html`.
 - `familjequiz/` och `mellandagsquiz/` – samma uppbyggnad, men med en spelare per telefon i stället för lag.
+- `nyarsquiz/` – Nyårsquizet 2026: nyår och 80-tal, för lag, med egna färger i sidornas `<style>`.
 
 ## Databas (Supabase)
 

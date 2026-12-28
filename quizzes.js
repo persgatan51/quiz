@@ -22,4 +22,11 @@ window.QUIZZES = [
     emoji: "✨",
     about: "Sju spelare i åldrarna 16 till 50. Jul, film, Helsingborg, nutid och musik från 1975 till i dag.",
   },
+  {
+    folder: "nyarsquiz",
+    title: "Nyårsquizet 2026",
+    emoji: "🎆",
+    date: "2026-12-31",
+    about: "Nyårsafton med vänner. Nyår, 80-talet, film och musik.",
+  },
 ];
