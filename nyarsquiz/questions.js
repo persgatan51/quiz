@@ -17,7 +17,7 @@ window.QUIZ = {
     {"c": "N", "t": "mc", "q": "Hur många år fyller Miss Sophie i Grevinnan och betjänten?", "o": ["80", "85", "90"]},
     {"c": "M", "t": "mc", "q": "Låt 2 i spellistan. Vilket år kom låten?", "o": ["1980", "1982", "1984"]},
     {"c": "D", "t": "mc", "q": "Den sovjetiska ubåten U 137 gick på grund 1981. Utanför vilken stad?", "o": ["Karlskrona", "Kalmar", "Västervik"]},
-    {"c": "N", "t": "mc", "q": "Vad gör många danskar exakt vid tolvslaget på nyårsafton?", "o": ["Äter tolv vindruvor", "Springer runt huset med en resväska", "Hoppar ner från en stol eller soffa"]},
+    {"c": "N", "t": "mc", "q": "Vad gör många danskar exakt vid tolvslaget på nyårsafton?", "o": ["Går baklänges över tröskeln", "Springer ett varv runt huset", "Hoppar ner från en stol eller soffa"]},
     {"c": "D", "t": "mc", "q": "Vilken svensk vann herrsingeln i Wimbledon 1988?", "o": ["Mats Wilander", "Stefan Edberg", "Anders Järryd"]},
     {"c": "M", "t": "mc", "q": "Låt 3 i spellistan. Vad heter sångaren?", "o": ["Morten Harket", "Magne Furuholmen", "Pål Waaktaar"]},
     {"c": "E", "t": "txt", "e": "🍉👗💃🕺🏨", "q": "Vilken 80-talsfilm är det?"},
