@@ -22,7 +22,7 @@ window.QUIZ = {
     {"c": "M", "t": "mc", "q": "Låt 3 i spellistan. Bandet gjorde senare titellåten till en Bondfilm. Vilken?", "o": ["Iskallt uppdrag", "Levande måltavla", "Tid för hämnd"]},
     {"c": "E", "t": "txt", "e": "🍉👗💃🕺🏨", "q": "Vilken 80-talsfilm är det?"},
     {"c": "N", "t": "mc", "q": "Vilket land är först av alla in i det nya året?", "o": ["Kiribati", "Samoa", "Nya Zeeland"]},
-    {"c": "D", "t": "mc", "q": "Vart reser Stig-Helmer i filmen Sällskapsresan från 1980?", "o": ["Mallorca", "Rhodos", "Gran Canaria"]},
+    {"c": "D", "t": "mc", "q": "Hur många Oscars vann Ingmar Bergmans Fanny och Alexander på galan 1984?", "o": ["Två", "Tre", "Fyra"]},
     {"c": "M", "t": "mc", "q": "Låt 4 i spellistan. Till vilken Rocky-film skrevs låten?", "o": ["Rocky II", "Rocky III", "Rocky IV"]},
     {"c": "N", "t": "mc", "q": "Ivanhoe från 1982 är nyårsdagens tv-klassiker. Vem spelar tempelriddaren Brian de Bois-Guilbert?", "o": ["Sam Neill", "Anthony Andrews", "James Mason"]},
     {"c": "D", "t": "mc", "q": "Vilket spel följde med när Game Boy började säljas i USA 1989?", "o": ["Super Mario Land", "Tetris", "Donkey Kong"]},
