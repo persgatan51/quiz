@@ -30,7 +30,7 @@ window.QUIZ = {
     {"c": "N", "t": "mc", "q": "Vad kallas nyårsafton i Skottland?", "o": ["Beltane", "Burns Night", "Hogmanay"]},
     {"c": "D", "t": "mc", "q": "Sverige stod värd för Eurovision 1985. I vilken stad?", "o": ["Stockholm", "Göteborg", "Malmö"]},
     {"c": "E", "t": "txt", "e": "👦👨‍🔬🚗⚡⏰", "q": "Vilken 80-talsfilm är det?"},
-    {"c": "M", "t": "mc", "q": "Låt 6 i spellistan. Vilken färg har ballongerna i den engelska versionen?", "o": ["Blå", "Vita", "Röda"]},
+    {"c": "M", "t": "mc", "q": "Låt 6 i spellistan. Ett företag drog tillbaka sin reklamfilm med låten efter protester mot videon. Vilket?", "o": ["Coca-Cola", "Nike", "Pepsi"]},
     {"c": "N", "t": "mc", "q": "Sedan vilket år krävs det tillstånd för att skjuta raketer med styrpinne i Sverige?", "o": ["2019", "2021", "2023"]},
     {"c": "D", "t": "mc", "q": "Personal på ett svenskt kärnkraftverk slog larm om strålning i april 1986, innan Tjernobylolyckan var känd. Vilket?", "o": ["Ringhals", "Oskarshamn", "Forsmark"]},
     {"c": "N", "t": "mc", "q": "Vad brukar avsluta nyårskonserten från Wien, medan publiken klappar takten?", "o": ["An der schönen blauen Donau", "Radetzkymarschen", "Läderlappens uvertyr"]},
